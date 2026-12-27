@@ -1,0 +1,8 @@
+/target
+/dist
+# 個人設定；session.json 含 CSP 配對密碼，不可公開
+Config.ini
+Config.new.ini
+hotkey.ini
+palettes.json
+session.json

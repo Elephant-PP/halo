@@ -1,0 +1,15 @@
+pub mod app;
+pub mod color;
+pub mod config;
+pub mod dock;
+pub mod embed;
+pub mod filter;
+pub mod harmony;
+pub mod help;
+pub mod hotkeys;
+pub mod icon;
+pub mod link;
+pub mod palette;
+pub mod tools;
+pub mod widgets;
+pub mod win;
