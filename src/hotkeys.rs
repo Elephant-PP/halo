@@ -1,5 +1,5 @@
 //! 全域快捷鍵 Ctrl+Alt+Shift+A/D/S/W/Q/E。
-//! 用系統的 RegisterHotKey，不掛鍵盤鉤子，不會被防毒或反作弊誤判。
+//! 用系統的 RegisterHotKey；只有兩個普通鍵的組合（X + C）才需要鍵盤鉤子，見 `tools/chord.rs`。
 
 use std::{ptr, sync::mpsc, thread::JoinHandle};
 use windows_sys::Win32::{

@@ -1,9 +1,13 @@
 //! OKLCH / sRGB / HSV 換算。所有計算都用 f64，8-bit 顏色往返不失真。
 
+use std::sync::LazyLock;
+
 pub type Rgb = [u8; 3];
 
 /// 取色面板縱軸的彩度上限（sRGB 色域內最大約 0.323）。
 pub const CHROMA_MAX: f64 = 0.33;
+/// 彩度與亮度的比值最大約 0.69（純藍）。接近全黑時判定色域的容差會讓上限偏高，畫面板時用它擋住。
+pub const DARK_LIMIT: f64 = 0.72;
 /// 低於這個彩度時色相沒有意義，沿用上一次的色相。
 pub const ACHROMATIC: f64 = 0.0015;
 
@@ -21,44 +25,95 @@ impl Lch {
     }
 }
 
-fn to_linear(v: f64) -> f64 {
+pub fn to_linear(v: f64) -> f64 {
     if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
 }
 
-fn to_gamma(v: f64) -> f64 {
+pub fn to_gamma(v: f64) -> f64 {
     if v <= 0.0031308 { v * 12.92 } else { 1.055 * v.powf(1.0 / 2.4) - 0.055 }
 }
 
-fn lch_to_linear(c: Lch) -> [f64; 3] {
-    let (sin, cos) = c.h.to_radians().sin_cos();
-    let (a, b) = (c.c * cos, c.c * sin);
-    let l = (c.l + 0.3963377774 * a + 0.2158037573 * b).powi(3);
-    let m = (c.l - 0.1055613458 * a - 0.0638541728 * b).powi(3);
-    let s = (c.l - 0.0894841775 * a - 1.2914855480 * b).powi(3);
-    [
-        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
-    ]
+/// 一個色相。先算好三角函數，同一個色相上要算很多顏色時就不用每次重來。
+#[derive(Clone, Copy)]
+pub struct Hue([f64; 3]);
+
+impl Hue {
+    pub fn new(h: f64) -> Self {
+        let (sin, cos) = h.to_radians().sin_cos();
+        Self([0.3963377774 * cos + 0.2158037573 * sin, -0.1055613458 * cos - 0.0638541728 * sin, -0.0894841775 * cos - 1.2914855480 * sin])
+    }
+
+    #[inline]
+    fn linear(&self, l: f64, c: f64) -> [f64; 3] {
+        let [l, m, s] = self.0.map(|k| {
+            let v = l + k * c;
+            v * v * v
+        });
+        [
+            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+        ]
+    }
+
+    fn holds(&self, l: f64, c: f64) -> bool {
+        // 容差約為 1/8 個 8-bit 色階，避免純色因浮點誤差被判成超出色域。
+        const EPS: f64 = 1e-4;
+        l <= 1.0 + 1e-9 && self.linear(l, c).iter().all(|v| (-EPS..=1.0 + EPS).contains(v))
+    }
+
+    /// 這個亮度下，sRGB 能顯示的最大彩度。
+    pub fn max_chroma(&self, l: f64) -> f64 {
+        if l <= 0.0 || l >= 1.0 {
+            return 0.0;
+        }
+        let (mut lo, mut hi) = (0.0, 0.4);
+        for _ in 0..20 {
+            let mid = (lo + hi) / 2.0;
+            if self.holds(l, mid) { lo = mid } else { hi = mid }
+        }
+        lo
+    }
+
+    /// 已知在色域內時使用，省掉色域檢查（畫面板用）。
+    pub fn rgb(&self, l: f64, c: f64) -> Rgb {
+        self.linear(l, c).map(to_byte)
+    }
+}
+
+/// 線性值換成 8-bit。結果和直接算 `to_gamma` 再四捨五入一樣，但不用算次方：
+/// 先查表得到差不多的值，再和真正的分界比較。
+#[inline]
+pub fn to_byte(v: f64) -> u8 {
+    const N: usize = 1024;
+    // 每個 8-bit 值從哪個線性值開始，以及平方根每 1/N 對應的 8-bit 值
+    static TABLE: LazyLock<([f64; 257], [u8; N + 1])> = LazyLock::new(|| {
+        let starts = std::array::from_fn(|i| match i {
+            0 => f64::NEG_INFINITY,
+            256 => f64::INFINITY,
+            _ => to_linear((i as f64 - 0.5) / 255.0),
+        });
+        (starts, std::array::from_fn(|i| (to_gamma((i as f64 / N as f64).powi(2)) * 255.0).round() as u8))
+    });
+    let (starts, near) = &*TABLE;
+    let v = v.clamp(0.0, 1.0);
+    let mut i = near[(v.sqrt() * N as f64) as usize] as usize;
+    while v >= starts[i + 1] {
+        i += 1;
+    }
+    while v < starts[i] {
+        i -= 1;
+    }
+    i as u8
 }
 
 pub fn in_gamut(c: Lch) -> bool {
-    // 容差約為 1/8 個 8-bit 色階，避免純色因浮點誤差被判成超出色域。
-    const EPS: f64 = 1e-4;
-    c.l <= 1.0 + 1e-9 && lch_to_linear(c).iter().all(|v| (-EPS..=1.0 + EPS).contains(v))
+    Hue::new(c.h).holds(c.l, c.c)
 }
 
 /// 指定亮度與色相下，sRGB 能顯示的最大彩度。
 pub fn max_chroma(l: f64, h: f64) -> f64 {
-    if l <= 0.0 || l >= 1.0 {
-        return 0.0;
-    }
-    let (mut lo, mut hi) = (0.0, 0.4);
-    for _ in 0..20 {
-        let mid = (lo + hi) / 2.0;
-        if in_gamut(Lch { l, c: mid, h }) { lo = mid } else { hi = mid }
-    }
-    lo
+    Hue::new(h).max_chroma(l)
 }
 
 /// 超出色域時只降低彩度，保持亮度與色相不變。
@@ -66,17 +121,9 @@ pub fn clamp_to_gamut(c: Lch) -> Lch {
     if in_gamut(c) { c } else { Lch { c: max_chroma(c.l, c.h).min(c.c), ..c } }
 }
 
-fn encode(c: Lch) -> Rgb {
-    lch_to_linear(c).map(|v| (to_gamma(v.clamp(0.0, 1.0)) * 255.0).round() as u8)
-}
-
 pub fn to_rgb(c: Lch) -> Rgb {
-    encode(clamp_to_gamut(c))
-}
-
-/// 已知在色域內時使用，省掉色域檢查（畫面板用）。
-pub fn to_rgb_unchecked(c: Lch) -> Rgb {
-    encode(c)
+    let c = clamp_to_gamut(c);
+    Hue::new(c.h).rgb(c.l, c.c)
 }
 
 pub fn from_rgb(rgb: Rgb) -> Lch {
@@ -177,6 +224,20 @@ mod tests {
                     assert_eq!(hsv_to_rgb(rgb_to_hsv(rgb)), rgb);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn the_quick_encoder_matches_the_formula() {
+        let slow = |v: f64| (to_gamma(v.clamp(0.0, 1.0)) * 255.0).round() as u8;
+        for i in -2000..=202_000 {
+            let v = i as f64 / 200_000.0 + 1.3e-9;
+            assert_eq!(to_byte(v), slow(v), "{v}");
+        }
+        // 暗部一階只差很小的線性值，另外細看
+        for i in 0..100_000 {
+            let v = i as f64 * 1e-7;
+            assert_eq!(to_byte(v), slow(v), "{v}");
         }
     }
 

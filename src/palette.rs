@@ -55,8 +55,8 @@ impl Library {
             Ok(b) => serde_json::from_slice::<Library>(&b).unwrap_or_else(|e| {
                 let keep = path.with_extension("broken.json");
                 notice = Some(match fs::rename(&path, &keep) {
-                    Ok(()) => format!("palettes.json 无法读取（{e}），已改名为 {} 保留。", keep.display()),
-                    Err(e) => format!("palettes.json 无法读取，也无法改名保留：{e}"),
+                    Ok(()) => tr!("palettes.json 无法读取（{0}），已改名为 {1} 保留。", e, keep.display()),
+                    Err(e) => tr!("palettes.json 无法读取，也无法改名保留：{0}", e),
                 });
                 Library::empty()
             }),
@@ -64,7 +64,7 @@ impl Library {
         };
         lib.path = path;
         if lib.palettes.is_empty() {
-            lib.palettes.push(Palette { name: "我的色板".into(), colors: vec![] });
+            lib.palettes.push(Palette { name: tr!("我的色板").into(), colors: vec![] });
         }
         lib.current = lib.current.min(lib.palettes.len() - 1);
         (lib, notice)
@@ -87,7 +87,7 @@ impl Library {
 
     /// 重名時自動加編號。
     pub fn add(&mut self, mut p: Palette) {
-        let base = if p.name.trim().is_empty() { "未命名".to_owned() } else { p.name.trim().to_owned() };
+        let base = if p.name.trim().is_empty() { tr!("未命名").to_owned() } else { p.name.trim().to_owned() };
         p.name = base.clone();
         let mut n = 2;
         while self.palettes.iter().any(|q| q.name == p.name) {
@@ -110,7 +110,7 @@ impl Library {
     pub fn remove_current(&mut self) -> Palette {
         let p = self.palettes.remove(self.current);
         if self.palettes.is_empty() {
-            self.palettes.push(Palette { name: "我的色板".into(), colors: vec![] });
+            self.palettes.push(Palette { name: tr!("我的色板").into(), colors: vec![] });
         }
         self.current = self.current.min(self.palettes.len() - 1);
         p
@@ -166,7 +166,7 @@ pub fn export(p: &Palette, path: &Path) -> io::Result<()> {
         "gpl" => to_gpl(p),
         "aco" => to_aco(p),
         "txt" | "hex" => to_hex_list(p),
-        e => return Err(bad(format!("不支持的格式 .{e}"))),
+        e => return Err(bad(tr!("不支持的格式 .{0}", e))),
     };
     crate::config::write_atomic(path, &bytes)
 }
@@ -178,10 +178,10 @@ pub fn import(path: &Path) -> io::Result<Palette> {
         "gpl" => from_gpl(&String::from_utf8_lossy(&bytes))?,
         "aco" => from_aco(&bytes)?,
         "txt" | "hex" => from_hex_list(&String::from_utf8_lossy(&bytes)),
-        e => return Err(bad(format!("不支持的格式 .{e}"))),
+        e => return Err(bad(tr!("不支持的格式 .{0}", e))),
     };
     if p.colors.is_empty() {
-        return Err(bad("文件里没有可用的颜色".into()));
+        return Err(bad(tr!("文件里没有可用的颜色").into()));
     }
     if p.name.is_empty() {
         p.name = stem;
@@ -205,7 +205,7 @@ fn bad(s: String) -> io::Error {
 fn from_gpl(s: &str) -> io::Result<Palette> {
     let mut lines = s.trim_start_matches('\u{feff}').lines();
     if lines.next().map(str::trim) != Some("GIMP Palette") {
-        return Err(bad("不是有效的 GPL 色板".into()));
+        return Err(bad(tr!("不是有效的 GPL 色板").into()));
     }
     let mut p = Palette::default();
     for l in lines.map(str::trim) {
@@ -265,9 +265,9 @@ fn from_aco(b: &[u8]) -> io::Result<Palette> {
         Some((version, out))
     }
     let mut r = R(b);
-    let (v, first) = block(&mut r).ok_or_else(|| bad("ACO 文件已损坏".into()))?;
+    let (v, first) = block(&mut r).ok_or_else(|| bad(tr!("ACO 文件已损坏").into()))?;
     if !(1..=2).contains(&v) {
-        return Err(bad("不是有效的 ACO 色板".into()));
+        return Err(bad(tr!("不是有效的 ACO 色板").into()));
     }
     let colors = match block(&mut r) {
         Some((2, named)) if named.len() == first.len() => named,

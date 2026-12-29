@@ -1,24 +1,32 @@
 //! 主介面。
 
+mod bar_page;
+mod mix;
+
 use crate::{
-    color::{clamp_to_gamut, from_rgb, hex, l_to_lr, lr_to_l, max_chroma, parse_hex, to_rgb, Lch, Rgb, ACHROMATIC, CHROMA_MAX},
+    color::{clamp_to_gamut, from_rgb, hex, l_to_lr, lr_to_l, parse_hex, to_rgb, Hue, Lch, Rgb, ACHROMATIC, CHROMA_MAX},
     config::{data_dir, Ini, SETTINGS},
     dock::Dock,
     embed::{self, Embed, Grab, Place},
     harmony::{ramp, SCHEMES},
     help,
     hotkeys::Hotkeys,
-    link::{self, Cmd, Event, Mode, Options, SharedIni},
+    lang::{self, t, Lang},
+    link::{self, store::Store, Cmd, Event, Mode, Options, SharedIni, Status},
     palette::{self, Library, Palette, Swatch},
-    tools::{Act, Look, Tools},
+    quickbar,
+    tools::{self, Act, Look, Tools},
     widgets::{self as w, icon_button, Icon, Tip},
     win::{self, Window},
 };
-use eframe::egui::{self, vec2, Align, Color32, Context, FontData, FontFamily, Key, Layout, Margin, Rect, RichText, Sense, Ui, UiBuilder, ViewportCommand};
+use eframe::egui::{self, pos2, vec2, Align, Color32, Context, FontData, FontFamily, Key, Layout, Margin, Rect, RichText, Sense, Ui, UiBuilder, ViewportCommand};
 use std::{
-    sync::{atomic::Ordering, mpsc::{self, Receiver, Sender}, Arc, Mutex},
+    cell::RefCell, path::PathBuf, rc::{Rc, Weak},
+    sync::{atomic::{AtomicIsize, Ordering}, mpsc::{self, Receiver, Sender}, Arc, Mutex},
     time::{Duration, Instant},
 };
+
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::MOD_CONTROL;
 
 pub const TITLE: &str = "Halo";
 /// 視窗最小的寬與高（邏輯像素）。
@@ -27,13 +35,30 @@ const ROW: f32 = 22.0;
 /// 下方面板的預設與最小高度。
 const PALETTE_H: f32 = 156.0;
 const PALETTE_MIN: f32 = 74.0;
+/// 混色要有地方塗，面板另外記一個高度。
+const MIX_H: f32 = 232.0;
 const GAP: f32 = 6.0;
-/// 底部留給拉伸視窗的高度
+/// 左右兩側與底部留給拉伸視窗的寬度
+const SIDE: f32 = 8.0;
 const GRIP: f32 = 14.0;
+/// 標題列的下緣
+const TITLE_END: f32 = 30.0;
 const PLANE_MIN: f32 = 72.0;
 /// 空間不夠時先壓低下方面板，取色面板盡量保有這個高度。
 const PLANE_GOOD: f32 = 110.0;
 const NOTICE: Duration = Duration::from_secs(8);
+/// 顏色停留這麼久才算「用過」
+const SETTLE: Duration = Duration::from_millis(1000);
+const RECENT: usize = 16;
+
+/// 主視窗，給其他執行緒通知用。
+static MAIN: AtomicIsize = AtomicIsize::new(0);
+
+/// 有新的事要處理。視窗看得到就重畫，隱藏時改用視窗訊息。
+fn poke(ctx: &Context) {
+    ctx.request_repaint();
+    win::tick(MAIN.load(Ordering::Relaxed));
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Axis {
@@ -45,11 +70,20 @@ pub enum Axis {
 }
 const AXES: [Axis; 5] = [Axis::Lc, Axis::Hc, Axis::L, Axis::C, Axis::H];
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 enum Tab {
     Palette,
     Harmony,
     Ramp,
+    Oil,
+    Water,
+}
+
+impl Tab {
+    const ALL: [(Tab, &str); 5] = [(Tab::Palette, "色板"), (Tab::Harmony, "配色"), (Tab::Ramp, "明暗"), (Tab::Oil, "油彩"), (Tab::Water, "水彩")];
+    fn mixes(self) -> bool {
+        matches!(self, Tab::Oil | Tab::Water)
+    }
 }
 
 /// 顯示相關的開關，鍵名與原版 Config.ini 相同（後五個是新的）。
@@ -61,11 +95,15 @@ struct View {
     wheel: bool,
     wheel_follow: bool,
     global_hotkeys: bool,
+    /// 目前實際用的是不是深色，由 `theme` 決定
     dark: bool,
     square: bool,
     dock: bool,
     palette: bool,
     embed: bool,
+    /// 使用者指定的深色或淺色、介面語言；`None` 跟隨系統
+    theme: Option<bool>,
+    lang: Option<Lang>,
 }
 
 impl View {
@@ -87,13 +125,32 @@ impl View {
     fn load(ini: &Ini) -> Self {
         let mut v = Self {
             simple: true, vertical: false, slider_only: false, wheel: false, wheel_follow: false, global_hotkeys: false,
-            dark: true, square: false, dock: false, palette: true, embed: false,
+            dark: true, square: false, dock: false, palette: true, embed: false, theme: None,
+            lang: language(ini),
         };
         for (k, b) in v.fields() {
             *b = ini.flag(k, *b);
         }
+        v.theme = match ini.get(SETTINGS, "theme") {
+            Some("dark") => Some(true),
+            Some("light") => Some(false),
+            Some(_) => None,
+            // 2.6 以前沒有「跟隨系統」，預設是深色；特地改成淺色的就照舊
+            None => (!v.dark).then_some(false),
+        };
+        v.dark = v.is_dark();
         v
     }
+    fn is_dark(&self) -> bool {
+        self.theme.unwrap_or_else(win::system_dark)
+    }
+    fn language(&self) -> Lang {
+        self.lang.unwrap_or_else(Lang::system)
+    }
+}
+
+fn language(ini: &Ini) -> Option<Lang> {
+    ini.get(SETTINGS, "language").and_then(Lang::from_code)
 }
 
 /// 目前顏色。`rgb` 是真正送出去的 8-bit 值，從軟體收到什麼就保留什麼，不會變成近似色。
@@ -162,7 +219,7 @@ pub struct App {
     lib: Library,
     tab: Tab,
     edit: Option<Edit>,
-    status: (bool, String),
+    status: Status,
     notice: Option<(bool, String, Instant)>,
     settings: bool,
     dialog: Option<Dialog>,
@@ -176,18 +233,31 @@ pub struct App {
     grab: Option<Grab>,
     /// 嵌入時平常不拿焦點，需要打字時才拿
     typing: bool,
+    /// 為了打字而拿走鍵盤時，原本在最前面的繪畫軟體
+    lender: Option<Window>,
     placed_in: Option<Place>,
-    /// 下方面板想要的高度，與上一格實際顯示的高度
+    mix: mix::Mixer,
+    /// 下方面板想要的高度（混色分頁另計），與上一格實際顯示的高度
     panel_h: f32,
+    mix_h: f32,
     panel: Option<f32>,
     /// 取色面板加下方面板的總高度
     room: f32,
     /// 為了展開面板而增加的高度、往上移的距離（像素），收起時還原
     fold: (i32, i32),
+    /// 其中有多少是切到混色分頁時多加的，切回去時還原
+    mix_grown: i32,
     /// 剛按下展開，幾格之內應該要看到面板
     expect_panel: u8,
     /// 正在拖曳排序的色塊
     moving: Option<usize>,
+    /// 最近用過的顏色，新的在前面
+    recent: Vec<Rgb>,
+    /// 到這個時間還沒換色，就記進最近用過的顏色
+    settle: Option<Instant>,
+    bar: quickbar::Config,
+    bar_path: PathBuf,
+    page: bar_page::Page,
     undo: Option<Library>,
     window: Option<Window>,
     placed: Option<([i32; 4], Instant)>,
@@ -198,19 +268,24 @@ impl App {
         let dir = data_dir();
         let path = dir.join("Config.ini");
         let ini = Ini::load(&path);
+        // 其他部分一啟動就會用到文字，語言要最先決定
+        lang::set(ini.as_ref().ok().and_then(language).unwrap_or_else(Lang::system));
         let (lib, lib_notice) = Library::load(dir.join("palettes.json"));
-        let notice = ini.as_ref().err().map(|e| format!("无法读取 Config.ini：{e}")).or(lib_notice);
+        let notice = ini.as_ref().err().map(|e| tr!("无法读取 Config.ini：{0}", e)).or(lib_notice);
         // 讀取失敗時改用另一個檔名，不碰讀不懂的原檔
         let ini = ini.or_else(|_| Ini::load(dir.join("Config.new.ini"))).expect("不存在的檔案視為空白設定");
         let ini: SharedIni = Arc::new(Mutex::new(ini));
         let opt = options(&ini.lock().unwrap());
         let ctx = cc.egui_ctx.clone();
-        let (tx, rx) = link::spawn(opt, ini.clone(), dir.join("session.json"), move || ctx.request_repaint());
+        let (tx, rx) = link::spawn(opt, ini.clone(), Store::new(&dir), Box::<link::door::Local>::default(), move || poke(&ctx));
         load_fonts(&cc.egui_ctx);
         let mut app = Self::build(ini, lib, tx, rx);
         let ctx = cc.egui_ctx.clone();
-        app.tools = Tools::start(move || ctx.request_repaint());
-        if let Some(n) = notice {
+        let (bar, bar_notice) = quickbar::Config::load(&dir.join("quickbar.json"));
+        (app.bar, app.bar_path) = (bar, dir.join("quickbar.json"));
+        tools::set_dark(app.view.dark);
+        app.tools = Tools::start(app.bar.clone(), move || poke(&ctx));
+        if let Some(n) = notice.or(bar_notice) {
             app.say(false, n);
         }
         app.apply_view(&cc.egui_ctx);
@@ -222,22 +297,25 @@ impl App {
             let i = ini.lock().unwrap();
             (View::load(&i), options(&i))
         };
-        let (tab, panel_h, fold) = {
+        let (tab, panel_h, mix_h, fold, mix_grown) = {
             let i = ini.lock().unwrap();
-            let n = |k| i.parse::<i32>("panel", k).unwrap_or(0);
-            let tab = [Tab::Palette, Tab::Harmony, Tab::Ramp][n("tab").clamp(0, 2) as usize];
-            (tab, i.parse("panel", "height").filter(|h| (PALETTE_MIN..=2000.0).contains(h)).unwrap_or(PALETTE_H), (n("grown").max(0), n("raised").max(0)))
+            let n = |k| i.parse::<i32>("panel", k).unwrap_or(0).max(0);
+            let h = |k, default| i.parse("panel", k).filter(|h| (PALETTE_MIN..=2000.0).contains(h)).unwrap_or(default);
+            let tab = Tab::ALL[(n("tab") as usize).min(Tab::ALL.len() - 1)].0;
+            (tab, h("height", PALETTE_H), h("mix_height", MIX_H), (n("grown"), n("raised")), n("mix_grown"))
         };
         let start = Current::from_rgb([200, 96, 72]);
+        let recent = ini.lock().unwrap().get("recent", "colors").map(|s| s.split(',').filter_map(parse_hex).take(RECENT).collect()).unwrap_or_default();
         Self {
             ini, link, events, view, opt, lib,
             keys: mpsc::channel(),
             cur: start, prev: start.rgb, base: start.lch, hex: hex(start.rgb),
             focus: Axis::Lc, want_c: None, commit_at: None, tab_key: None,
-            tab, edit: None, panel_h, panel: None, room: 0.0, fold, expect_panel: 0, moving: None, undo: None,
-            status: (false, "正在连接…".into()), notice: None, settings: false, dialog: None,
+            tab, edit: None, mix: Default::default(), panel_h, mix_h, panel: None, room: 0.0, fold, mix_grown, expect_panel: 0, moving: None, undo: None,
+            recent, settle: None, bar: Default::default(), bar_path: PathBuf::new(), page: Default::default(),
+            status: connecting(), notice: None, settings: false, dialog: None,
             hotkeys: None, tools: Default::default(), logo: None, dock: Default::default(),
-            embed: Default::default(), grab: None, typing: false, placed_in: None, window: None, placed: None,
+            embed: Default::default(), grab: None, typing: false, lender: None, placed_in: None, window: None, placed: None,
         }
     }
 
@@ -257,6 +335,7 @@ impl App {
 
     fn refresh(&mut self, rebase: bool) {
         self.hex = hex(self.cur.rgb);
+        self.settle = Some(Instant::now() + SETTLE);
         if rebase {
             self.base = self.cur.lch;
         }
@@ -308,6 +387,13 @@ impl App {
     }
 
     fn drain(&mut self) {
+        if self.settle.is_some_and(|t| t <= Instant::now()) {
+            self.settle = None;
+            let c = self.cur.rgb;
+            self.recent.retain(|r| *r != c);
+            self.recent.insert(0, c);
+            self.recent.truncate(RECENT);
+        }
         while let Ok(k) = self.keys.1.try_recv() {
             self.key(k);
         }
@@ -322,7 +408,7 @@ impl App {
                     }
                 }
                 Event::Color(_) => {}
-                Event::Status { ready, text } => self.status = (ready, text),
+                Event::Status(s) => self.status = s,
                 Event::Notice { ok, text } => {
                     self.say(ok, text);
                     self.apply_embed(); // 可能剛綁定了另一個視窗
@@ -347,14 +433,19 @@ impl App {
 
     /// 把開關寫進設定檔並立即生效。
     fn apply_view(&mut self, ctx: &Context) {
+        self.view.dark = self.view.is_dark();
         {
             let mut ini = self.ini.lock().unwrap();
             for (k, b) in self.view.fields() {
                 ini.set(SETTINGS, k, *b);
             }
+            ini.set(SETTINGS, "theme", self.view.theme.map_or("auto", |d| if d { "dark" } else { "light" }));
+            ini.set(SETTINGS, "language", self.view.lang.map_or("auto", Lang::code));
         }
         self.save_ini();
         style(ctx, self.view.dark);
+        tools::set_dark(self.view.dark);
+        self.speak(ctx, self.view.language());
         if let Some(h) = self.window.filter(|_| self.embed.host().is_none()) {
             h.square_corners(self.view.square);
         }
@@ -367,11 +458,34 @@ impl App {
             });
             self.hotkeys = Some(h);
             if !failed.is_empty() {
-                let list = failed.chars().map(String::from).collect::<Vec<_>>().join("、");
-                self.say(false, format!("Ctrl+Alt+Shift+{list} 已被其他程序占用"));
+                let list = failed.chars().map(String::from).collect::<Vec<_>>().join(" / ");
+                self.say(false, tr!("Ctrl+Alt+Shift+{0} 已被其他程序占用", list));
             }
         } else if !self.view.global_hotkeys {
             self.hotkeys = None;
+        }
+    }
+
+    /// 換介面語言。
+    fn speak(&mut self, ctx: &Context, new: Lang) {
+        let old = lang::now();
+        if new == old {
+            return;
+        }
+        lang::set(new);
+        load_fonts(ctx);
+        // 連接狀態是之前寫好的文字，跟著換過來；訊息就不留了
+        if let Some(s) = lang::again(&self.status.text, old) {
+            self.status.text = s.into();
+        }
+        self.notice = None;
+    }
+
+    /// Windows 換了深淺色或顯示語言：沒有特別指定的就跟著換。
+    fn follow_system(&mut self, ctx: &Context) {
+        if self.view.is_dark() != self.view.dark || self.view.language() != lang::now() {
+            self.apply_view(ctx);
+            ctx.request_repaint();
         }
     }
 
@@ -391,7 +505,7 @@ impl App {
     /// 可以嵌入的程式：CSP 直連固定是 CSP，通用模式是已綁定的那個。
     fn embed_target(&self) -> Option<String> {
         match self.opt.mode {
-            Mode::CspDirect => Some("clipstudiopaint.exe".into()),
+            Mode::CspDirect => Some(link::door::CSP.into()),
             Mode::Pick => self.ini.lock().unwrap().get("pick", "exe").map(str::to_owned),
             _ => None,
         }
@@ -400,14 +514,58 @@ impl App {
     fn apply_embed(&mut self) {
         let exe = if self.view.embed { self.embed_target() } else { None };
         // 貼邊隱藏會把視窗移出去，嵌入時不適用
-        self.dock.enabled.store(self.view.dock && exe.is_none(), Ordering::Relaxed);
+        self.dock.set(self.view.dock && exe.is_none());
         self.embed.set(exe, self.view.square);
     }
 
     fn save_ini(&mut self) {
         let r = self.ini.lock().unwrap().save();
         if let Err(e) = r {
-            self.say(false, format!("无法写入 Config.ini：{e}"));
+            self.say(false, tr!("无法写入 Config.ini：{0}", e));
+        }
+    }
+
+    /// 目前分頁想要的面板高度。
+    fn wish(&mut self) -> &mut f32 {
+        if self.tab.mixes() { &mut self.mix_h } else { &mut self.panel_h }
+    }
+
+    /// 切換分頁。混色需要比較大的面板，視窗跟著加高，切回去時還原。
+    fn switch_tab(&mut self, ctx: &Context, tab: Tab) {
+        let old = std::mem::replace(&mut self.tab, tab);
+        let k = ctx.pixels_per_point();
+        match (self.panel, old.mixes(), tab.mixes()) {
+            (Some(shown), false, true) => {
+                let more = ((self.mix_h - shown) * k).round() as i32;
+                if more > 0 {
+                    let (dh, dy) = self.stretch_window(more, 0, k);
+                    self.fold = (self.fold.0 + dh, self.fold.1 + dy);
+                    self.mix_grown = dh;
+                }
+            }
+            (Some(_), true, false) => {
+                // 中途手動縮小過視窗：少縮一點，別把取色面板壓扁
+                let spare = ((self.room - PLANE_GOOD - GAP - self.panel_h) * k) as i32;
+                let dh = std::mem::take(&mut self.mix_grown).min(spare);
+                if dh > 0 {
+                    let dy = self.fold.1.min(dh);
+                    self.stretch_window(-dh, dy, k);
+                    self.fold = ((self.fold.0 - dh).max(0), self.fold.1 - dy);
+                }
+            }
+            _ => {}
+        }
+        self.save_panel();
+    }
+
+    /// 直接打開某個分頁，不管面板現在是收起還是在設定頁。
+    fn show_tab(&mut self, ctx: &Context, tab: Tab) {
+        self.settings = false;
+        if self.panel.is_some() {
+            self.switch_tab(ctx, tab);
+        } else {
+            self.tab = tab;
+            self.open_panel(ctx, true);
         }
     }
 
@@ -417,8 +575,11 @@ impl App {
         let k = ctx.pixels_per_point();
         if open && self.panel.is_none() {
             self.expect_panel = 3;
-            self.fold = self.stretch_window(((self.panel_h + GAP) * k).round() as i32, 0, k);
+            let h = *self.wish();
+            self.fold = self.stretch_window(((h + GAP) * k).round() as i32, 0, k);
+            self.mix_grown = if self.tab.mixes() { (self.fold.0 - ((self.panel_h + GAP) * k) as i32).max(0) } else { 0 };
         } else if !open {
+            self.mix_grown = 0;
             let (dh, dy) = std::mem::take(&mut self.fold);
             // 展開後又手動縮小過視窗：少縮一點，別把取色面板壓扁
             let dh = dh.min(((self.room - PLANE_GOOD) * k) as i32);
@@ -450,8 +611,10 @@ impl App {
             let mut ini = self.ini.lock().unwrap();
             ini.set("panel", "tab", self.tab as u8);
             ini.set("panel", "height", self.panel_h.round());
+            ini.set("panel", "mix_height", self.mix_h.round());
             ini.set("panel", "grown", self.fold.0.max(0));
             ini.set("panel", "raised", self.fold.1.max(0));
+            ini.set("panel", "mix_grown", self.mix_grown.max(0));
         }
         self.save_ini();
     }
@@ -468,7 +631,7 @@ impl App {
     fn save_lib(&mut self) {
         self.undo = None;
         if let Err(e) = self.lib.save() {
-            self.say(false, format!("无法保存色板：{e}"));
+            self.say(false, tr!("无法保存色板：{0}", e));
         }
     }
 
@@ -502,13 +665,16 @@ impl App {
             }).collect();
             (p, i.modifiers)
         });
+        if mods.command_only() && presses.contains(&Key::Z) && self.tab.mixes() && self.panel.is_some() {
+            self.mix.undo(self.tab == Tab::Water);
+        }
         if mods.ctrl || mods.alt {
             return;
         }
         for k in presses {
             match k {
                 Key::Escape => {
-                    self.settings = false;
+                    (self.settings, self.page.open) = (false, false);
                     self.edit = None;
                 }
                 Key::H => { let _ = self.link.send(Cmd::BindWindow(win::cursor())); }
@@ -558,6 +724,20 @@ impl App {
                 self.settings = false;
                 self.open_panel(ctx, !self.view.palette);
             }
+            // 換到和系統一樣的那一邊，就恢復成跟隨系統
+            Act::View("dark_theme") => {
+                let dark = !self.view.dark;
+                self.view.theme = (dark != win::system_dark()).then_some(dark);
+                self.apply_view(ctx);
+            }
+            Act::Theme(x) => {
+                self.view.theme = x;
+                self.apply_view(ctx);
+            }
+            Act::Language(x) => {
+                self.view.lang = x;
+                self.apply_view(ctx);
+            }
             Act::View(k) => {
                 for (name, b) in self.view.fields() {
                     if name == k {
@@ -577,39 +757,86 @@ impl App {
             }
             Act::Import => self.dialog = Some(Dialog::Import),
             Act::Export => self.dialog = Some(Dialog::Export),
-            Act::Settings => self.settings = true,
+            Act::Settings => (self.settings, self.page.open) = (true, false),
+            Act::EditBar => (self.settings, self.page.open) = (true, true),
+            Act::Tab(i) => if let Some(t) = Tab::ALL.get(i as usize) { self.show_tab(ctx, t.0) },
+            Act::Pick { lch, rgb, rebase } => self.choose(Current { lch, rgb }, rebase),
+            Act::Drag(c) => {
+                if self.want_c.is_none() {
+                    self.send_pending();
+                    self.prev = self.cur.rgb;
+                }
+                self.want_c = Some(c.c);
+                self.cur.set(c);
+                self.refresh(true);
+                self.send(false);
+            }
+            Act::Commit => if self.want_c.take().is_some() { self.send(true) },
+            Act::Step(c) => {
+                self.adjust(c);
+                self.commit_at = Some(Instant::now() + Duration::from_millis(150));
+            }
+            Act::Save => {
+                let before = self.lib.clone();
+                let now = self.cur.rgb;
+                self.lib.current_mut().colors.push(Swatch::new(now));
+                let text = tr!("已把 {0} 存入“{1}”", hex(now), self.lib.current().name);
+                self.say_undoable(before, text);
+            }
+            Act::Recorded(k) => self.page.keys = Some(k),
+            Act::Refresh => {}
         }
     }
 
     fn toggle_embed(&mut self, ctx: &Context) {
         self.view.embed = !self.view.embed;
         if self.view.embed && self.embed_target().is_none() {
-            self.say(false, "请先把鼠标停在绘画软件的标题栏上，按 H 键绑定窗口");
+            self.say(false, tr!("请先把鼠标停在绘画软件的标题栏上，按 H 键绑定窗口"));
         }
         self.apply_view(ctx);
     }
 
     fn look(&mut self) -> Look {
         Look {
-            mode: Some(self.opt.mode), ready: self.status.0, status: self.status.1.clone(),
+            mode: Some(self.opt.mode), ready: self.status.ready, status: self.status.text.clone(),
             fallback: self.opt.fallback, csp5: self.opt.csp5,
-            view: self.view.fields().map(|(k, b)| (k, *b)).into(),
+            view: self.view.fields().map(|(k, b)| (k, *b)).into(), theme: self.view.theme, lang: self.view.lang,
+            color: Some(self.cur.lch), rgb: self.cur.rgb, prev: self.prev, base: Some(self.base), recent: self.recent.clone(),
+            palette: self.lib.current().colors.clone(), palette_name: self.lib.current().name.clone(),
+            tab: self.panel.map(|_| self.tab as u8),
         }
     }
 
-    pub fn show(&mut self, ctx: &Context) {
+    /// 處理交代的事，並把最新狀態公布給選單與快捷欄。
+    fn pump(&mut self, ctx: &Context) {
         self.drain();
         while let Ok(a) = self.tools.acts.try_recv() {
             self.act(ctx, a);
         }
         let look = self.look();
         self.tools.publish(look);
+    }
+
+    /// 視窗隱藏或最小化時代替 `show`：不畫畫面，其他照常。
+    fn background(&mut self, ctx: &Context) {
+        self.pump(ctx);
+        self.tools.set_focus(false, self.embed_target().as_deref());
+        if let Some(t) = self.commit_at.into_iter().chain(self.settle).min() {
+            win::tick_later(MAIN.load(Ordering::Relaxed), t.saturating_duration_since(Instant::now()));
+        }
+    }
+
+    pub fn show(&mut self, ctx: &Context) {
+        self.pump(ctx);
+        self.tools.set_focus(ctx.wants_keyboard_input(), self.embed_target().as_deref());
         self.keyboard(ctx);
         let fill = ctx.style().visuals.panel_fill;
-        let resize = egui::CentralPanel::default().frame(egui::Frame::NONE.fill(fill).inner_margin(Margin { left: 8, right: 8, top: 4, bottom: GRIP as i8 })).show(ctx, |ui| {
+        let resize = egui::CentralPanel::default().frame(egui::Frame::NONE.fill(fill).inner_margin(Margin { left: SIDE as i8, right: SIDE as i8, top: 4, bottom: GRIP as i8 })).show(ctx, |ui| {
             ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
             self.title_bar(ui);
-            if self.settings {
+            if self.settings && self.page.open {
+                self.bar_settings(ui);
+            } else if self.settings {
                 self.settings_page(ui);
             } else {
                 self.status_row(ui);
@@ -628,9 +855,10 @@ impl App {
                 ctx.send_viewport_cmd(ViewportCommand::BeginResize(dir));
             }
         }
+        self.share_keyboard(ctx);
         self.follow_embed(ctx);
         // 需要準時處理的事：合併送出、訊息消失
-        if let Some(t) = self.commit_at {
+        for t in self.commit_at.into_iter().chain(self.settle) {
             ctx.request_repaint_after(t.saturating_duration_since(Instant::now()));
         }
         if let Some(n) = &self.notice {
@@ -651,28 +879,28 @@ impl App {
         let embedded = self.embed.host().is_some();
         let mut bar = ui.new_child(UiBuilder::new().max_rect(rect).layout(Layout::right_to_left(Align::Center)));
         bar.spacing_mut().item_spacing.x = 2.0;
-        if icon_button(&mut bar, Icon::Close, "关闭").clicked() {
+        if icon_button(&mut bar, Icon::Close, tr!("关闭")).clicked() {
             bar.ctx().send_viewport_cmd(ViewportCommand::Close);
         }
-        if !embedded && icon_button(&mut bar, Icon::Minimize, "最小化").clicked() {
+        if !embedded && icon_button(&mut bar, Icon::Minimize, tr!("最小化")).clicked() {
             bar.ctx().send_viewport_cmd(ViewportCommand::Minimized(true));
         }
         if matches!(self.opt.mode, Mode::CspDirect | Mode::Pick) {
             let (icon, tip) = match (embedded, self.view.embed) {
-                (true, _) => (Icon::PopOut, "取消嵌入，恢复成独立窗口"),
-                (false, true) => (Icon::PopOut, "绘画软件打开后会自动嵌入，点击取消"),
-                _ => (Icon::Embed, "嵌入绘画软件窗口"),
+                (true, _) => (Icon::PopOut, tr!("取消嵌入，恢复成独立窗口")),
+                (false, true) => (Icon::PopOut, tr!("绘画软件打开后会自动嵌入，点击取消")),
+                _ => (Icon::Embed, tr!("嵌入绘画软件窗口")),
             };
             if icon_button(&mut bar, icon, tip).clicked() {
                 let ctx = bar.ctx().clone();
                 self.toggle_embed(&ctx);
             }
         }
-        if icon_button(&mut bar, Icon::Settings, if self.settings { "返回" } else { "设置与说明" }).clicked() {
-            self.settings = !self.settings;
+        if icon_button(&mut bar, Icon::Settings, if self.settings { tr!("返回") } else { tr!("设置与说明") }).clicked() {
+            (self.settings, self.page.open) = (!self.settings, false);
         }
         let open = self.panel.is_some();
-        if !self.settings && w::icon_toggle(&mut bar, Icon::Palette, open, if open { "收起色板与配色" } else { "展开色板与配色" }).clicked() {
+        if !self.settings && w::icon_toggle(&mut bar, Icon::Palette, open, if open { tr!("收起色板与配色") } else { tr!("展开色板与配色") }).clicked() {
             let ctx = bar.ctx().clone();
             self.open_panel(&ctx, !open);
         }
@@ -686,7 +914,7 @@ impl App {
                 egui::Button::image(image)
             };
             ui.spacing_mut().button_padding.x = 5.0;
-            let r = ui.add(button.min_size(vec2(0.0, 24.0))).tip("Halo 菜单");
+            let r = ui.add(button.min_size(vec2(0.0, 24.0))).tip(tr!("Halo 菜单"));
             if r.clicked() {
                 let k = ui.ctx().pixels_per_point();
                 if let Some(w) = self.window.and_then(Window::rect) {
@@ -696,9 +924,9 @@ impl App {
             }
             ui.add_space(5.0);
             let (dot, r) = ui.allocate_exact_size(vec2(10.0, 24.0), Sense::hover());
-            let color = if self.status.0 { Color32::from_rgb(112, 178, 120) } else { Color32::from_rgb(214, 160, 82) };
+            let color = if self.status.ready { Color32::from_rgb(112, 178, 120) } else { Color32::from_rgb(214, 160, 82) };
             ui.painter().circle_filled(dot.center(), 4.0, color);
-            r.tip(format!("{}：{}", self.opt.mode.name(), self.status.1));
+            r.tip(tr!("{0}：{1}", self.opt.mode.name(), self.status.text));
         });
     }
 
@@ -713,7 +941,7 @@ impl App {
 
     fn set_mode(&mut self, mode: Mode) {
         self.opt.mode = mode;
-        self.status = (false, "正在连接…".into());
+        self.status = connecting();
         self.notice = None;
         self.apply_options();
     }
@@ -723,7 +951,7 @@ impl App {
             let color = if ok { ui.visuals().text_color() } else { ui.visuals().warn_fg_color };
             if self.undo.is_some() {
                 ui.horizontal(|ui| {
-                    if ui.button("撤销").clicked() {
+                    if ui.button(tr!("撤销")).clicked() {
                         if let Some(old) = self.undo.take() {
                             self.lib = old;
                             self.save_lib();
@@ -732,26 +960,27 @@ impl App {
                     }
                     ui.add(egui::Label::new(RichText::new(text).color(color)).truncate());
                 });
-            } else if ui.add(egui::Label::new(RichText::new(text).color(color)).wrap().sense(Sense::click())).tip("点击关闭").clicked() {
+            } else if ui.add(egui::Label::new(RichText::new(text).color(color)).wrap().sense(Sense::click())).tip(tr!("点击关闭")).clicked() {
                 self.notice = None;
             }
         }
-        if !self.status.0 {
+        if !self.status.ready {
+            let Status { text, ask, .. } = self.status.clone();
             ui.horizontal(|ui| {
-                if self.opt.mode == Mode::CspDirect && self.status.1.contains("点击连接") {
-                    if ui.button("连接").clicked() {
-                        self.connect();
-                    }
+                if ask && self.opt.mode == Mode::CspDirect && ui.button(tr!("连接")).tip(tr!("没有自动认出二维码时，点这里扫描整个屏幕")).clicked() {
+                    self.connect();
                 }
                 if self.notice.is_none() {
-                    ui.add(egui::Label::new(RichText::new(self.status.1.replace("，点击连接", "")).weak()).truncate()).tip(&self.status.1);
+                    let l = egui::Label::new(RichText::new(&text).weak());
+                    // 要照著做的步驟得看得完整
+                    ui.add(if ask { l.wrap() } else { l.truncate() }).tip(&text);
                 }
             });
         }
     }
 
     fn connect(&mut self) {
-        self.status = (false, "正在连接…".into());
+        self.status = connecting();
         self.notice = None;
         let _ = self.link.send(Cmd::Connect);
     }
@@ -761,10 +990,11 @@ impl App {
         // 取色面板加下方面板可用的高度
         let room = ui.available_height() - 3.0 * (ROW + GAP) - swatches - if self.view.slider_only { 0.0 } else { GAP };
         self.room = room + if self.view.slider_only { PLANE_GOOD } else { 0.0 };
+        let wish = *self.wish();
         let panel = if self.view.slider_only {
             room - GAP
         } else {
-            self.panel_h.min(room - GAP - PLANE_GOOD).max(PALETTE_MIN)
+            wish.min(room - GAP - PLANE_GOOD).max(PALETTE_MIN)
         };
         let least = panel + GAP + if self.view.slider_only { 0.0 } else { PLANE_MIN };
         self.panel = (self.view.palette && panel >= PALETTE_MIN && room >= least).then_some(panel);
@@ -774,7 +1004,7 @@ impl App {
             self.expect_panel -= 1;
             ui.ctx().request_repaint();
             if self.expect_panel == 0 && self.view.palette {
-                self.say(false, "空间不够，请把窗口拉高一点再展开");
+                self.say(false, tr!("空间不够，请把窗口拉高一点再展开"));
             }
         }
         if !self.view.slider_only {
@@ -853,34 +1083,33 @@ impl App {
             let c0 = self.want_c.unwrap_or(cur.c);
             let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::hover());
             let (name, tip, id) = match axis {
-                Axis::L => ("L", "亮度", "l"),
-                Axis::C => ("C", "彩度", "c"),
-                _ => ("H", "色相", "h"),
+                Axis::L => ("L", tr!("亮度"), "l"),
+                Axis::C => ("C", tr!("彩度"), "c"),
+                _ => ("H", tr!("色相"), "h"),
             };
             let num_w = if self.view.simple { 0.0 } else { 62.0 };
             let label = rect.with_max_x(rect.left() + 14.0);
             ui.put(label, egui::Label::new(RichText::new(name).weak()).selectable(false)).tip(tip);
             let bar = Rect::from_min_max(egui::pos2(label.right() + 4.0, rect.top()), egui::pos2(rect.right() - num_w, rect.bottom()));
-            let room = max_chroma(cur.l, cur.h);
+            let hue = Hue::new(cur.h);
             let (r, v) = match axis {
                 Axis::L => {
-                    let (r, v) = w::slider(ui, bar, id, l_to_lr(cur.l), self.focus == axis, |t| {
+                    let (r, v) = w::slider(ui, bar, id, l_to_lr(cur.l), self.focus == axis, [c0, cur.h, 0.0], |t| {
                         let l = lr_to_l(t);
-                        Some(Lch { l, c: c0.min(max_chroma(l, cur.h)), h: cur.h })
+                        Some(hue.rgb(l, c0.min(hue.max_chroma(l))))
                     });
                     (r, v.map(|t| Lch { l: lr_to_l(t), ..cur }))
                 }
                 Axis::C => {
-                    let (r, v) = w::slider(ui, bar, id, cur.c / CHROMA_MAX, self.focus == axis, |t| {
+                    let room = hue.max_chroma(cur.l);
+                    let (r, v) = w::slider(ui, bar, id, cur.c / CHROMA_MAX, self.focus == axis, [cur.l, cur.h, 0.0], |t| {
                         let c = t * CHROMA_MAX;
-                        (c <= room).then_some(Lch { c, ..cur })
+                        (c <= room).then(|| hue.rgb(cur.l, c))
                     });
                     (r, v.map(|t| Lch { c: t * CHROMA_MAX, ..cur }))
                 }
                 _ => {
-                    let (r, v) = w::slider(ui, bar, id, cur.h / 360.0, self.focus == axis, |t| {
-                        Some(Lch { l: 0.75, c: 0.125, h: t * 360.0 })
-                    });
+                    let (r, v) = w::slider(ui, bar, id, cur.h / 360.0, self.focus == axis, [0.0; 3], |t| Some(Hue::new(t * 360.0).rgb(0.75, 0.125)));
                     (r, v.map(|t| Lch { h: (t * 360.0).min(359.99), ..cur }))
                 }
             };
@@ -910,20 +1139,20 @@ impl App {
         ui.painter().rect_filled(left, r4(4, 0, 4, 0), w::c32(self.prev));
         ui.painter().rect_filled(right, r4(0, 4, 0, 4), w::c32(self.cur.rgb));
         let back = ui.interact(left, ui.id().with("prev"), Sense::click());
-        if back.hovered() {
-            ui.painter().text(left.center(), egui::Align2::CENTER_CENTER, "换回", egui::FontId::proportional(13.0), w::ink(self.prev));
+        if back.hovered() && w::text_width(ui, tr!("换回")) < left.width() - 6.0 {
+            ui.painter().text(left.center(), egui::Align2::CENTER_CENTER, tr!("换回"), egui::FontId::proportional(13.0), w::ink(self.prev));
         }
-        if back.tip(format!("上一个颜色 {}", hex(self.prev))).clicked() {
+        if back.tip(tr!("上一个颜色 {0}", hex(self.prev))).clicked() {
             self.choose(Current::from_rgb(self.prev), true);
         }
-        ui.interact(right, ui.id().with("now"), Sense::hover()).tip(format!("当前颜色 {}", hex(self.cur.rgb)));
+        ui.interact(right, ui.id().with("now"), Sense::hover()).tip(tr!("当前颜色 {0}", hex(self.cur.rgb)));
         if !self.view.simple {
             let edit = egui::TextEdit::singleline(&mut self.hex).font(egui::TextStyle::Monospace).horizontal_align(Align::Center).vertical_align(Align::Center);
             let r = ui.put(Rect::from_min_max(egui::pos2(rect.right() - field + 6.0, rect.top()), rect.max), edit);
             if r.lost_focus() {
                 match parse_hex(&self.hex) {
                     Some(rgb) => self.choose(Current::from_rgb(rgb), true),
-                    None => self.say(false, "颜色格式应为 #RRGGBB"),
+                    None => self.say(false, tr!("颜色格式应为 #RRGGBB")),
                 }
             }
             if !r.has_focus() {
@@ -945,48 +1174,75 @@ impl App {
             let x = bar.center().x;
             ui.painter().hline(x - half..=x + half, bar.center().y, egui::Stroke::new(2.0_f32, ui.visuals().widgets.hovered.bg_stroke.color));
             if let Some(p) = r.interact_pointer_pos().filter(|_| r.dragged()) {
-                self.panel_h = (rect.bottom() - p.y).clamp(PALETTE_MIN, (rect.bottom() - ui.min_rect().top()).max(PALETTE_MIN));
+                *self.wish() = (rect.bottom() - p.y).clamp(PALETTE_MIN, (rect.bottom() - ui.min_rect().top()).max(PALETTE_MIN));
             }
             if r.drag_stopped() {
-                self.panel_h = height; // 拖過頭時以實際顯示的為準
+                *self.wish() = height; // 拖過頭時以實際顯示的為準
                 self.save_panel();
             }
         }
-        let tab = self.tab;
+        let mut tab = self.tab;
         let mut ui = ui.new_child(UiBuilder::new().max_rect(rect));
         ui.set_clip_rect(rect.expand(2.0));
-        ui.horizontal(|ui| {
-            for (t, name) in [(Tab::Palette, "色板"), (Tab::Harmony, "配色"), (Tab::Ramp, "明暗")] {
-                ui.selectable_value(&mut self.tab, t, name);
+        // 分頁名稱的長短依語言不同：旁邊放不下色板選單就排緊一點，再不行選單換到下一行，最後分頁自己排成兩行
+        let n = Tab::ALL.len() as f32;
+        let names: f32 = Tab::ALL.iter().map(|x| w::text_width(&ui, t(x.1))).sum();
+        let left = |pad: f32| rect.width() - names - n * 2.0 * pad - (n - 1.0) * 2.0;
+        let pad = if left(7.0) >= 112.0 { 7.0 } else { (left(0.0) / n / 2.0).clamp(1.0, 4.0) };
+        let narrow = left(4.0) < 104.0;
+        let menu = self.tab == Tab::Palette && self.edit.is_none();
+        let mut tabs = |ui: &mut Ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            ui.spacing_mut().button_padding.x = pad;
+            for (x, name) in Tab::ALL {
+                ui.selectable_value(&mut tab, x, t(name));
             }
-            if self.tab == Tab::Palette && self.edit.is_none() {
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| self.palette_menu(ui));
-            }
-        });
+        };
+        if left(1.0) < 0.0 {
+            ui.horizontal_wrapped(tabs);
+        } else {
+            ui.horizontal(|ui| {
+                ui.scope(&mut tabs);
+                if menu && !narrow {
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| self.palette_menu(ui));
+                }
+            });
+        }
+        if menu && narrow {
+            ui.allocate_ui_with_layout(vec2(rect.width(), 20.0), Layout::right_to_left(Align::Center), |ui| self.palette_menu(ui));
+        }
         match self.tab {
             Tab::Palette => self.palette_grid(&mut ui),
             Tab::Harmony => self.harmony(&mut ui),
             Tab::Ramp => self.ramp(&mut ui),
+            Tab::Oil | Tab::Water => {
+                let hit = self.mix.show(&mut ui, self.tab == Tab::Water, self.cur.rgb, self.view.dark);
+                if let Some((rgb, before)) = hit.filter(|(rgb, _)| *rgb != self.cur.rgb) {
+                    self.choose(Current::from_rgb(rgb), true);
+                    self.prev = before; // 拖著吸色時，「換回」要回到開始之前的顏色
+                }
+            }
         }
         if self.tab != tab {
-            self.save_panel();
+            let ctx = ui.ctx().clone();
+            self.switch_tab(&ctx, tab);
         }
     }
 
     fn palette_menu(&mut self, ui: &mut Ui) {
         let start = |kind, text: &str| Some(Edit { kind, text: text.to_owned(), focus: true });
-        ui.menu_button("管理", |ui| {
+        ui.menu_button(tr!("管理"), |ui| {
             let name = self.lib.current().name.clone();
             let mut close = true;
-            if ui.button("新建色板").clicked() {
+            if ui.button(tr!("新建色板")).clicked() {
                 self.edit = start(EditKind::NewPalette, "");
-            } else if ui.button("重命名").clicked() {
+            } else if ui.button(tr!("重命名")).clicked() {
                 self.edit = start(EditKind::RenamePalette, &name);
-            } else if ui.button("导入…").clicked() {
+            } else if ui.button(tr!("导入…")).clicked() {
                 self.dialog = Some(Dialog::Import);
-            } else if ui.add_enabled(!self.lib.current().colors.is_empty(), egui::Button::new("导出…")).clicked() {
+            } else if ui.add_enabled(!self.lib.current().colors.is_empty(), egui::Button::new(tr!("导出…"))).clicked() {
                 self.dialog = Some(Dialog::Export);
-            } else if ui.button("删除色板").clicked() {
+            } else if ui.button(tr!("删除色板")).clicked() {
                 self.edit = start(EditKind::DeletePalette, &name);
             } else {
                 close = false;
@@ -1000,7 +1256,7 @@ impl App {
             .selected_text(&self.lib.current().name)
             .show_ui(ui, |ui| {
                 for (i, p) in self.lib.palettes.iter().enumerate() {
-                    ui.selectable_value(&mut self.lib.current, i, format!("{}（{}）", p.name, p.colors.len()));
+                    ui.selectable_value(&mut self.lib.current, i, tr!("{0}（{1}）", p.name, p.colors.len()));
                 }
             });
         if before != self.lib.current {
@@ -1012,24 +1268,28 @@ impl App {
     fn edit_row(&mut self, ui: &mut Ui) {
         let Some(edit) = &mut self.edit else { return };
         let (mut ok, mut cancel) = (false, false);
-        ui.horizontal(|ui| {
-            let action = match edit.kind {
+        let action = match edit.kind {
+            EditKind::DeletePalette => tr!("删除"),
+            EditKind::NewPalette => tr!("新建"),
+            _ => tr!("确定"),
+        };
+        let rest = ui.available_width() - w::button_width(ui, action) - w::button_width(ui, tr!("取消")) - 18.0;
+        ui.horizontal_wrapped(|ui| {
+            match edit.kind {
                 EditKind::DeletePalette => {
-                    ui.add(egui::Label::new(format!("删除“{}”？", edit.text)).truncate());
-                    "删除"
+                    ui.add(egui::Label::new(tr!("删除“{0}”？", edit.text)).truncate());
                 }
                 _ => {
-                    let hint = if matches!(edit.kind, EditKind::RenameSwatch(_)) { "颜色名称" } else { "色板名称" };
-                    let r = ui.add(egui::TextEdit::singleline(&mut edit.text).hint_text(hint).desired_width((ui.available_width() - 96.0).max(60.0)));
+                    let hint = if matches!(edit.kind, EditKind::RenameSwatch(_)) { tr!("颜色名称") } else { tr!("色板名称") };
+                    let r = ui.add(egui::TextEdit::singleline(&mut edit.text).hint_text(hint).desired_width(if rest < 60.0 { ui.available_width() - 8.0 } else { rest }));
                     if std::mem::take(&mut edit.focus) {
                         r.request_focus();
                     }
                     ok = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                    if edit.kind == EditKind::NewPalette { "新建" } else { "确定" }
                 }
-            };
+            }
             ok |= ui.button(action).clicked();
-            cancel = ui.button("取消").clicked() || ui.input(|i| i.key_pressed(Key::Escape));
+            cancel = ui.button(tr!("取消")).clicked() || ui.input(|i| i.key_pressed(Key::Escape));
         });
         if cancel {
             self.edit = None;
@@ -1048,7 +1308,7 @@ impl App {
                 EditKind::DeletePalette => {
                     let before = self.lib.clone();
                     let p = self.lib.remove_current();
-                    return self.say_undoable(before, format!("已删除“{}”", p.name));
+                    return self.say_undoable(before, tr!("已删除“{0}”", p.name));
                 }
             }
             self.save_lib();
@@ -1087,14 +1347,14 @@ impl App {
                                 ui.close_menu();
                             }
                         };
-                        item(ui, true, "改名", Act::Rename(i));
-                        item(ui, true, "换成当前颜色", Act::Replace(i));
-                        item(ui, i > 0, "往前移", Act::Move(i, i.saturating_sub(1)));
-                        item(ui, i + 1 < colors.len(), "往后移", Act::Move(i, i + 1));
-                        item(ui, true, "删除", Act::Remove(i));
+                        item(ui, true, tr!("改名"), Act::Rename(i));
+                        item(ui, true, tr!("换成当前颜色"), Act::Replace(i));
+                        item(ui, i > 0, tr!("往前移"), Act::Move(i, i.saturating_sub(1)));
+                        item(ui, i + 1 < colors.len(), tr!("往后移"), Act::Move(i, i + 1));
+                        item(ui, true, tr!("删除"), Act::Remove(i));
                     });
                 }
-                if icon_button(ui, Icon::Plus, "加入当前颜色").clicked() {
+                if icon_button(ui, Icon::Plus, tr!("加入当前颜色")).clicked() {
                     act = Some(Act::Add);
                 }
             });
@@ -1110,7 +1370,7 @@ impl App {
                 }
             }
             if self.lib.current().colors.is_empty() {
-                ui.weak("点击加号，把当前颜色存进来。");
+                ui.weak(tr!("点击加号，把当前颜色存进来。"));
             }
         });
         let now = self.cur.rgb;
@@ -1131,11 +1391,11 @@ impl App {
             Some(Act::Add) => colors.push(Swatch::new(now)),
             Some(Act::Replace(i)) => {
                 let old = std::mem::replace(&mut colors[i].color, now);
-                return self.say_undoable(before.expect("上面已備份"), format!("已把 {} 换成 {}", hex(old), hex(now)));
+                return self.say_undoable(before.expect("上面已備份"), tr!("已把 {0} 换成 {1}", hex(old), hex(now)));
             }
             Some(Act::Remove(i)) => {
                 let s = colors.remove(i);
-                return self.say_undoable(before.expect("上面已備份"), format!("已删除 {}", s.label()));
+                return self.say_undoable(before.expect("上面已備份"), tr!("已删除 {0}", s.label()));
             }
         }
         self.save_lib();
@@ -1159,14 +1419,15 @@ impl App {
 
     fn harmony(&mut self, ui: &mut Ui) {
         let (mut hit, mut save) = (None, None);
+        let names = SCHEMES.iter().map(|s| w::text_width(ui, t(s.name))).fold(50.0, f32::max) + 4.0;
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
             for s in SCHEMES {
                 let colors = s.colors(self.base);
                 ui.horizontal(|ui| {
-                    ui.add_sized([54.0, ROW - 2.0], egui::Label::new(RichText::new(s.name).weak()).selectable(false));
+                    ui.add_sized([names, ROW - 2.0], egui::Label::new(RichText::new(t(s.name)).weak()).selectable(false));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.small_button("存").tip("存入当前色板").clicked() {
+                        if ui.small_button(tr!("存")).tip(tr!("存入当前色板")).clicked() {
                             save = Some(colors.clone());
                         }
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
@@ -1186,11 +1447,11 @@ impl App {
         ui.add_space(2.0);
         let mut save = None;
         ui.horizontal(|ui| {
-            if ui.button("全部存入色板").clicked() {
+            if ui.button(tr!("全部存入色板")).clicked() {
                 save = Some(colors);
             }
         });
-        ui.add(egui::Label::new(RichText::new("同一色相，由暗到亮等距排列。").weak()).wrap());
+        w::prose(ui, tr!("同一色相，由暗到亮等距排列。"), |t| t.weak());
         self.use_scheme(hit, save);
     }
 
@@ -1203,7 +1464,7 @@ impl App {
             let before = self.lib.clone();
             self.lib.current_mut().colors.extend(colors.into_iter().map(|c| Swatch::new(to_rgb(c))));
             let name = self.lib.current().name.clone();
-            self.say_undoable(before, format!("已把 {n} 个颜色存入“{name}”"));
+            self.say_undoable(before, tr!("已把 {0} 个颜色存入“{1}”", n, name));
         }
     }
 
@@ -1216,24 +1477,24 @@ impl App {
                 ui.add_space(6.0);
                 ui.label(RichText::new(t).strong());
             };
-            head(ui, "连接");
+            head(ui, tr!("连接方式"));
             egui::ComboBox::from_id_salt("mode").selected_text(self.opt.mode.name()).width(ui.available_width() - 8.0).show_ui(ui, |ui| {
                 for m in Mode::ALL {
                     ui.selectable_value(&mut self.opt.mode, m, m.name());
                 }
             });
-            ui.add(egui::Label::new(RichText::new(&self.status.1).weak()).wrap());
+            w::prose(ui, &self.status.text, |t| t.weak());
             match self.opt.mode {
                 Mode::CspDirect => {
-                    if ui.button(if self.status.0 { "重新连接" } else { "连接" }).clicked() {
+                    if ui.button(if self.status.ready { tr!("检查连接") } else { tr!("连接") }).clicked() {
                         self.connect();
                     }
-                    ui.checkbox(&mut self.opt.fallback, "兼容模式").tip("从 CSP 的前景色色块读取颜色");
+                    ui.checkbox(&mut self.opt.fallback, tr!("兼容模式")).tip(tr!("从 CSP 的前景色色块读取颜色"));
                 }
                 Mode::Pick => {
-                    ui.checkbox(&mut self.opt.csp5, "兼容 CSP 5.0").tip("给绘画软件更长的反应时间，颜色设置不稳定时勾选");
-                    ui.horizontal(|ui| {
-                        ui.label("辅助键 Ctrl+Shift+Alt+");
+                    ui.checkbox(&mut self.opt.csp5, tr!("兼容 CSP 5.0")).tip(tr!("给绘画软件更长的反应时间，颜色设置不稳定时勾选"));
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr!("辅助键 Ctrl+Shift+Alt+"));
                         let mut s = (self.opt.key as char).to_string();
                         if ui.add(egui::TextEdit::singleline(&mut s).desired_width(22.0).horizontal_align(Align::Center)).changed() {
                             // 取最後輸入的字元，不必先刪掉舊的
@@ -1247,47 +1508,86 @@ impl App {
             }
             if let Some((ok, text, _)) = &self.notice {
                 let c = if *ok { ui.visuals().strong_text_color() } else { ui.visuals().warn_fg_color };
-                ui.add(egui::Label::new(RichText::new(text).color(c)).wrap());
+                w::prose(ui, text, |t| t.color(c));
             }
             for s in help::steps(self.opt.mode, self.opt.key as char) {
-                ui.add(egui::Label::new(s).wrap());
+                w::prose(ui, &s, |t| t);
             }
 
-            head(ui, "界面");
+            head(ui, tr!("界面"));
             let v = &mut self.view;
+            let label = [tr!("语言"), tr!("外观")].map(|s| w::text_width(ui, s)).into_iter().fold(0.0, f32::max);
+            let row = |ui: &mut Ui, name: &str, add: &mut dyn FnMut(&mut Ui)| {
+                ui.horizontal(|ui| {
+                    let (r, _) = ui.allocate_exact_size(vec2(label, 20.0), Sense::hover());
+                    ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, name, egui::TextStyle::Button.resolve(ui.style()), ui.visuals().text_color());
+                    add(ui);
+                });
+            };
+            row(ui, tr!("语言"), &mut |ui| {
+                let auto = tr!("跟随系统（{0}）", Lang::system().name());
+                egui::ComboBox::from_id_salt("lang").selected_text(v.lang.map_or(&*auto, |l| l.name())).width(ui.available_width() - 8.0).truncate().show_ui(ui, |ui| {
+                    ui.selectable_value(&mut v.lang, None, &auto);
+                    for l in Lang::ALL {
+                        ui.selectable_value(&mut v.lang, Some(l), l.name());
+                    }
+                });
+            });
+            row(ui, tr!("外观"), &mut |ui| {
+                let all = [(None, tr!("跟随系统")), (Some(true), tr!("深色")), (Some(false), tr!("浅色"))];
+                let now = all.iter().find(|x| x.0 == v.theme).map_or("", |x| x.1);
+                egui::ComboBox::from_id_salt("theme").selected_text(now).width(ui.available_width() - 8.0).show_ui(ui, |ui| {
+                    for (x, name) in all {
+                        ui.selectable_value(&mut v.theme, x, name);
+                    }
+                });
+            });
             if matches!(self.opt.mode, Mode::CspDirect | Mode::Pick) {
-                ui.checkbox(&mut v.embed, "嵌入绘画软件窗口").tip("像面板一样贴在 CSP 窗口里，跟着它移动和最小化，点击时不影响 CSP 的快捷键");
+                ui.checkbox(&mut v.embed, tr!("嵌入绘画软件窗口")).tip(tr!("像面板一样贴在 CSP 窗口里，跟着它移动和最小化，点击时不影响 CSP 的快捷键"));
             }
-            ui.checkbox(&mut v.simple, "简化界面").tip("隐藏数值和 HEX");
-            ui.checkbox(&mut v.slider_only, "仅显示滑动条");
-            ui.checkbox(&mut v.vertical, "纵向排列");
-            ui.checkbox(&mut v.wheel, "色轮");
-            ui.add_enabled(v.wheel, egui::Checkbox::new(&mut v.wheel_follow, "色轮跟随当前颜色"));
-            ui.checkbox(&mut v.palette, "色板与配色");
-            ui.checkbox(&mut v.dark, "深色模式");
-            ui.checkbox(&mut v.square, "方形窗口");
-            ui.checkbox(&mut v.dock, "自动贴边隐藏").tip("窗口靠在屏幕边缘时，鼠标离开就收起");
+            ui.checkbox(&mut v.simple, tr!("简化界面")).tip(tr!("隐藏数值和 HEX"));
+            ui.checkbox(&mut v.slider_only, tr!("仅显示滑动条"));
+            ui.checkbox(&mut v.vertical, tr!("纵向排列"));
+            ui.checkbox(&mut v.wheel, tr!("色轮"));
+            ui.add_enabled(v.wheel, egui::Checkbox::new(&mut v.wheel_follow, tr!("色轮跟随当前颜色")));
+            ui.checkbox(&mut v.palette, tr!("色板与配色"));
+            ui.checkbox(&mut v.square, tr!("方形窗口"));
+            ui.checkbox(&mut v.dock, tr!("自动贴边隐藏")).tip(tr!("窗口靠在屏幕边缘时，鼠标离开就收起"));
 
-            head(ui, "色板");
+            head(ui, tr!("色板"));
             for s in help::PALETTE {
-                ui.add(egui::Label::new(*s).wrap());
+                w::prose(ui, t(s), |t| t);
             }
 
-            head(ui, "其他");
-            ui.checkbox(&mut v.global_hotkeys, "全局快捷键").tip("Ctrl+Alt+Shift+A/D/S/W/Q/E，在绘画软件里也能调整颜色");
-            ui.add(egui::Label::new("黑白滤镜、显示 / 隐藏快捷键、自动隐藏都在左上角的 Halo 菜单里。在任务栏右下角的图标上点右键，也能打开同一份菜单。").wrap());
+            head(ui, tr!("快捷栏"));
+            let how = match self.tools.bar_key() {
+                Some(k) => tr!("按下 {0}，快捷栏就会在鼠标位置弹出，放什么功能由你决定。", k.pretty()),
+                None => tr!("从 Halo 菜单里可以打开快捷栏，放什么功能由你决定。").into(),
+            };
+            w::prose(ui, &how, |t| t);
+            if ui.button(tr!("自定义快捷栏…")).clicked() {
+                self.page.open = true;
+            }
 
-            head(ui, "快捷键");
+            head(ui, tr!("其他"));
+            ui.checkbox(&mut v.global_hotkeys, tr!("全局快捷键")).tip(tr!("Ctrl+Alt+Shift+A/D/S/W/Q/E，在绘画软件里也能调整颜色"));
+            w::prose(ui, tr!("黑白滤镜、显示 / 隐藏快捷键、自动隐藏都在左上角的 Halo 菜单里。在任务栏右下角的图标上点右键，也能打开同一份菜单。"), |t| t);
+
+            head(ui, tr!("快捷键"));
+            for s in help::KEYBOARD {
+                w::prose(ui, t(s), |t| t);
+            }
+            let keys = help::KEYS.iter().map(|k| w::text_width(ui, t(k.0))).fold(48.0, f32::max) + 8.0;
             for (k, what) in help::KEYS {
                 ui.horizontal_top(|ui| {
-                    let (r, _) = ui.allocate_exact_size(vec2(54.0, 18.0), Sense::hover());
-                    ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, k, egui::FontId::proportional(13.0), ui.visuals().strong_text_color());
-                    ui.add(egui::Label::new(*what).wrap());
+                    let (r, _) = ui.allocate_exact_size(vec2(keys, 18.0), Sense::hover());
+                    ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, t(k), egui::TextStyle::Button.resolve(ui.style()), ui.visuals().strong_text_color());
+                    w::prose(ui, t(what), |t| t);
                 });
             }
 
-            head(ui, "关于");
-            ui.add(egui::Label::new(concat!("Halo ", env!("CARGO_PKG_VERSION"), "，仿写自 @秫稻_ 的 Kroma 1.0.2.2。原版的取色方式来自 Eero Lehtinen 的 Oklch Color Picker（MIT）。")).wrap());
+            head(ui, tr!("关于"));
+            w::prose(ui, &tr!("Halo {0}，仿写自 @秫稻_ 的 Kroma 1.0.2.2。原版的取色方式来自 Eero Lehtinen 的 Oklch Color Picker（MIT）。", env!("CARGO_PKG_VERSION")), |t| t);
             ui.add_space(8.0);
         });
         if self.view != view {
@@ -1311,6 +1611,8 @@ impl App {
         }
         let Some(h) = Window::own(TITLE) else { return };
         self.window = Some(h);
+        MAIN.store(h.0 as isize, Ordering::Relaxed);
+        win::watch(h, &HOOKS);
         h.square_corners(self.view.square);
         let saved = {
             let ini = self.ini.lock().unwrap();
@@ -1335,11 +1637,66 @@ impl App {
         });
     }
 
-    /// 嵌入時的拖曳、焦點與位置記錄。
+    /// 正在設定頁等使用者按 H、M 綁定。
+    fn binding(&self) -> bool {
+        self.settings && self.opt.binds()
+    }
+
+    /// 點在 Halo 上時要不要把鍵盤拿過來。繪畫軟體在最前面時留給它，選完顏色就能直接按 Ctrl+S；
+    /// 想用鍵盤調色就點標題列。
+    fn takes_focus(&self, ctx: &Context, x: i32, y: i32) -> bool {
+        if self.embed.host().is_some() {
+            return false;
+        }
+        let k = ctx.pixels_per_point();
+        let body = Rect::from_min_max(pos2(SIDE, TITLE_END), ctx.screen_rect().max - vec2(SIDE, GRIP));
+        self.settings || !body.contains(pos2(x as f32 / k, y as f32 / k))
+            || !Window::foreground().is_some_and(|w| tools::is_painting(w, self.embed_target().as_deref()))
+    }
+
+    /// Halo 在最前面時按下的鍵。用不到的交給繪畫軟體，例如 Ctrl+S 儲存、B 換畫筆；回傳是否交出去了。
+    fn pass_key(&self, ctx: &Context, key: u32, mods: u32) -> bool {
+        if ctx.wants_keyboard_input() || !tools::passable(key, mods) {
+            return false;
+        }
+        let host = self.embed.host();
+        // 調色盤的 Ctrl+Z 撤銷上一筆
+        let undo = (key, mods) == (Key::Z.name().as_bytes()[0] as u32, MOD_CONTROL) && self.tab.mixes() && self.panel.is_some() && !self.settings;
+        if (host.is_none() || self.binding()) && (undo || tools::ours(key, mods)) {
+            return false;
+        }
+        let Some(to) = host.or_else(|| tools::painting_window(self.embed_target().as_deref())) else { return false };
+        self.tools.pass_on(to, key, mods);
+        true
+    }
+
+    /// 鍵盤平常留給繪畫軟體。打字，或在設定頁按 H、M 綁定時才拿過來，用完就還回去。
+    fn share_keyboard(&mut self, ctx: &Context) {
+        let Some(me) = self.window else { return };
+        let (host, front) = (self.embed.host(), Window::foreground());
+        let want = ctx.wants_keyboard_input() || self.binding();
+        let pressed = ctx.input(|i| i.pointer.any_pressed());
+        self.embed.set_typing(want);
+        if want && (!self.typing || pressed) {
+            if front != Some(me) {
+                self.lender = front.filter(|w| tools::is_painting(*w, self.embed_target().as_deref()));
+                me.focus();
+            }
+        } else if !want && self.typing && front == Some(me) {
+            if let Some(w) = host.or(self.lender.take()) {
+                w.focus();
+            }
+        } else if let Some(h) = host.filter(|h| pressed && front.is_none_or(|f| f != me && f.pid() != h.pid())) {
+            // 點了貼在 CSP 裡的面板，就當作點了 CSP
+            h.focus();
+        }
+        self.typing = want;
+    }
+
+    /// 嵌入時的拖曳與位置記錄。
     fn follow_embed(&mut self, ctx: &Context) {
-        let (Some(me), Some(host)) = (self.window, self.embed.host()) else {
+        let (Some(me), Some(_)) = (self.window, self.embed.host()) else {
             self.grab = None;
-            self.typing = false;
             return;
         };
         if let Some(g) = self.grab {
@@ -1352,16 +1709,6 @@ impl App {
                 self.grab = None;
             }
         }
-        // 打字和設定頁的 H、M 綁定需要鍵盤；用完把焦點還給繪畫軟體
-        let want = ctx.wants_keyboard_input() || self.settings;
-        if want && (!self.typing || ctx.input(|i| i.pointer.any_pressed())) {
-            if Window::foreground() != Some(me) {
-                me.focus();
-            }
-        } else if !want && self.typing && Window::foreground() == Some(me) {
-            host.focus();
-        }
-        self.typing = want;
         let place = self.embed.place();
         if self.grab.is_none() && place != self.placed_in {
             if let Some(p) = place {
@@ -1407,30 +1754,69 @@ impl App {
         let dialog = rfd::FileDialog::new().set_parent(frame);
         match d {
             Dialog::Import => {
-                let Some(path) = dialog.add_filter("色板（GPL、ACO、HEX 列表）", &["gpl", "aco", "txt", "hex"]).pick_file() else { return };
+                let Some(path) = dialog.add_filter(tr!("色板（GPL、ACO、HEX 列表）"), &["gpl", "aco", "txt", "hex"]).pick_file() else { return };
                 match palette::import(&path) {
                     Ok(p) => {
                         let n = p.colors.len();
                         self.lib.add(p);
                         self.save_lib();
-                        self.say(true, format!("已导入 {n} 个颜色"));
+                        self.say(true, tr!("已导入 {0} 个颜色", n));
                     }
-                    Err(e) => self.say(false, format!("导入失败：{e}")),
+                    Err(e) => self.say(false, tr!("导入失败：{0}", e)),
                 }
             }
             Dialog::Export => {
                 let name: String = self.lib.current().name.chars().map(|c| if "\\/:*?\"<>|".contains(c) { '_' } else { c }).collect();
                 let Some(path) = dialog
-                    .add_filter("GIMP / Krita 色板", &["gpl"])
-                    .add_filter("Photoshop 色板", &["aco"])
-                    .add_filter("HEX 列表", &["txt"])
+                    .add_filter(tr!("GIMP / Krita 色板"), &["gpl"])
+                    .add_filter(tr!("Photoshop 色板"), &["aco"])
+                    .add_filter(tr!("HEX 列表"), &["txt"])
                     .set_file_name(name).save_file() else { return };
                 match palette::export(self.lib.current(), &path) {
-                    Ok(()) => self.say(true, format!("已导出到 {}", path.display())),
-                    Err(e) => self.say(false, format!("导出失败：{e}")),
+                    Ok(()) => self.say(true, tr!("已导出到 {0}", path.display())),
+                    Err(e) => self.say(false, tr!("导出失败：{0}", e)),
                 }
             }
         }
+    }
+}
+
+/// eframe 拿著的外殼。另外留一個入口，讓視窗隱藏時也能更新。
+pub struct Shell(Rc<RefCell<App>>);
+
+thread_local!(static BEHIND: RefCell<Option<(Weak<RefCell<App>>, Context)>> = const { RefCell::new(None) });
+
+static HOOKS: win::Hooks = win::Hooks {
+    tick: || { reach(|a, ctx| a.background(ctx)); },
+    takes_focus: |x, y| reach(|a, ctx| a.takes_focus(ctx, x, y)).unwrap_or(true),
+    system: || { reach(|a, ctx| a.follow_system(ctx)); },
+    key: |key, mods| reach(|a, ctx| a.pass_key(ctx, key, mods)).unwrap_or(false),
+};
+
+/// 從視窗訊息裡找到 App。系統對話框開著時它正被借用，就回傳 `None`。
+fn reach<T>(f: impl FnOnce(&mut App, &Context) -> T) -> Option<T> {
+    let (app, ctx) = BEHIND.with_borrow(|b| b.as_ref().and_then(|(a, c)| Some((a.upgrade()?, c.clone()))))?;
+    let mut a = app.try_borrow_mut().ok()?;
+    Some(f(&mut a, &ctx))
+}
+
+impl Shell {
+    pub fn new(cc: &eframe::CreationContext) -> Self {
+        let app = Rc::new(RefCell::new(App::new(cc)));
+        BEHIND.set(Some((Rc::downgrade(&app), cc.egui_ctx.clone())));
+        Self(app)
+    }
+}
+
+impl eframe::App for Shell {
+    fn raw_input_hook(&mut self, ctx: &Context, raw: &mut egui::RawInput) {
+        self.0.borrow_mut().raw_input_hook(ctx, raw);
+    }
+    fn update(&mut self, ctx: &Context, frame: &mut eframe::Frame) {
+        self.0.borrow_mut().update(ctx, frame);
+    }
+    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+        self.0.borrow_mut().on_exit(gl);
     }
 }
 
@@ -1442,15 +1828,25 @@ impl eframe::App for App {
         self.attach_window();
         self.show(ctx);
         self.remember_window(ctx, false);
-        self.run_dialog(frame);
+        if self.dialog.is_some() {
+            self.run_dialog(frame);
+            self.follow_system(ctx); // 對話框開著時收不到系統的通知
+        }
     }
     fn on_exit(&mut self, _: Option<&eframe::glow::Context>) {
         self.tools.stop();
+        let recent = self.recent.iter().map(|c| hex(*c)).collect::<Vec<_>>().join(",");
+        self.ini.lock().unwrap().set("recent", "colors", recent);
+        self.save_ini();
         if let Some(r) = self.window_rect() {
             self.placed = Some((r, Instant::now()));
             self.remember_window(&Context::default(), true);
         }
     }
+}
+
+fn connecting() -> Status {
+    Status { text: tr!("正在连接…").into(), ..Default::default() }
 }
 
 fn options(ini: &Ini) -> Options {
@@ -1498,20 +1894,31 @@ fn style(ctx: &Context, dark: bool) {
     });
 }
 
+/// 目前語言的字型放在最前面：同一個漢字在中日文裡的寫法不同。其他語言的字由後面的字型補上。
 fn load_fonts(ctx: &Context) {
     let dir = std::env::var_os("WINDIR").map(std::path::PathBuf::from).unwrap_or("C:\\Windows".into()).join("Fonts");
-    let Some(bytes) = ["msyh.ttc", "Deng.ttf", "msjh.ttc", "simhei.ttf"].iter().find_map(|f| std::fs::read(dir.join(f)).ok()) else { return };
     let mut fonts = egui::FontDefinitions::default();
-    fonts.font_data.insert("cjk".into(), Arc::new(FontData::from_owned(bytes)));
-    fonts.families.get_mut(&FontFamily::Proportional).unwrap().insert(0, "cjk".into());
-    fonts.families.get_mut(&FontFamily::Monospace).unwrap().push("cjk".into());
+    let (first, index) = lang::now().font();
+    let han = ["msyh.ttc", "Deng.ttf", "msjh.ttc", "simhei.ttf"].into_iter().find(|f| dir.join(f).exists());
+    let mut list = vec![(first, index)];
+    list.extend(han.into_iter().chain(["malgun.ttf"]).filter(|f| *f != first).map(|f| (f, 0)));
+    let list: Vec<_> = list.into_iter().filter_map(|(f, index)| Some((f, FontData { index, ..FontData::from_static(win::map_file(&dir.join(f))?) }))).collect();
+    fonts.families.get_mut(&FontFamily::Proportional).unwrap().splice(0..0, list.iter().map(|f| f.0.to_owned()));
+    fonts.families.get_mut(&FontFamily::Monospace).unwrap().extend(list.iter().map(|f| f.0.to_owned()));
+    fonts.font_data.extend(list.into_iter().map(|(f, d)| (f.to_owned(), Arc::new(d))));
+    // 系統圖示字型：Windows 11 與 Windows 10 的檔名不同
+    let mut icons = fonts.families[&FontFamily::Proportional].clone();
+    if let Some(b) = ["SegoeIcons.ttf", "segmdl2.ttf"].iter().find_map(|f| win::map_file(&dir.join(f))) {
+        fonts.font_data.insert("icons".into(), Arc::new(FontData::from_static(b)));
+        icons.insert(0, "icons".into());
+    }
+    fonts.families.insert(FontFamily::Name("icons".into()), icons);
     ctx.set_fonts(fonts);
 }
 
 /// 無邊框視窗的縮放。外圍的留白是專用的拖曳區，不會和旁邊的按鈕搶點擊；底部中央畫一條把手。
 fn resize_edges(ui: &mut Ui) -> Option<egui::viewport::ResizeDirection> {
     use egui::{viewport::ResizeDirection as D, CursorIcon as I};
-    const SIDE: f32 = 8.0;
     const CORNER: f32 = 22.0;
     let rect = ui.ctx().screen_rect();
     let mut hot = false;

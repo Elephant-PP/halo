@@ -1,10 +1,16 @@
-//! 托盤圖示、Halo 選單、顯示／隱藏與黑白濾鏡快捷鍵、自動隱藏。
+//! 托盤圖示、Halo 選單、快捷欄、各種快捷鍵、自動隱藏。
 //! 都在自己的執行緒裡，取色器最小化或隱藏時照樣能用。
 
+mod bar;
+mod canvas;
+mod chord;
 mod dialog;
+mod keys;
 
-use crate::{app::TITLE, config::{data_dir, Ini, SETTINGS}, filter::Filter, link::Mode, win::{wide, Window}};
+use crate::{app::TITLE, color::{Lch, Rgb}, config::{data_dir, Ini, SETTINGS}, filter::Filter, lang::{t, Lang}, link::Mode, palette::Swatch, quickbar, win::{wide, Window}};
+use bar::Do;
 use dialog::Dialog;
+pub use keys::{ours, passable, Combo};
 use std::{
     cell::RefCell, mem, ptr,
     sync::{atomic::{AtomicBool, AtomicIsize, Ordering::Relaxed}, mpsc::{self, Receiver}, Arc, Mutex},
@@ -18,6 +24,12 @@ use windows_sys::Win32::{
 
 const WM_TRAY: u32 = WM_APP + 1;
 const WM_MENU: u32 = WM_APP + 2;
+/// 兩鍵一起按的快捷鍵觸發了
+const WM_CHORD: u32 = WM_APP + 3;
+/// 主介面要求修改快捷鍵或錄製按鍵
+const WM_ASK: u32 = WM_APP + 4;
+/// 主視窗用不到的按鍵，轉交給繪畫軟體：wParam 是按鍵與修飾鍵，lParam 是對方的視窗
+const WM_PASS: u32 = WM_APP + 5;
 const SHOW: i32 = 1;
 const GRAY: i32 = 2;
 const HIDE: i32 = 3;
@@ -30,24 +42,52 @@ const CSP5: i32 = 9;
 const IMPORT: i32 = 10;
 const EXPORT: i32 = 11;
 const SETUP: i32 = 12;
+const BAR: i32 = 13;
+const OPEN_BAR: i32 = 14;
+const EDIT_BAR: i32 = 15;
 const MODES: i32 = 100;
 const VIEWS: i32 = 200;
+/// 後面依序是跟隨系統、深色、淺色
+const THEMES: i32 = 300;
+/// 後面依序是跟隨系統、各種語言
+const LANGS: i32 = 400;
 
-/// 選單裡要交給主介面處理的項目。
+/// 選單與快捷欄要交給主介面處理的項目。
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Act {
     Mode(Mode),
     /// 切換一個介面開關，內容是 Config.ini 的鍵名
     View(&'static str),
+    /// 深色或淺色；`None` 跟隨系統
+    Theme(Option<bool>),
+    /// 介面語言；`None` 跟隨系統
+    Language(Option<Lang>),
     Connect,
     Fallback,
     Csp5,
     Import,
     Export,
     Settings,
+    /// 選定一個顏色
+    Pick { lch: Lch, rgb: Rgb, rebase: bool },
+    /// 正在拖曳選色
+    Drag(Lch),
+    /// 小幅調整，連按時合併
+    Step(Lch),
+    /// 拖曳結束
+    Commit,
+    Save,
+    /// 打開下方面板的第幾個分頁
+    Tab(u8),
+    /// 打開自訂快捷欄的頁面
+    EditBar,
+    /// 錄到了快捷欄按鈕要代按的鍵
+    Recorded(Combo),
+    /// 只是請主介面更新狀態
+    Refresh,
 }
 
-/// 選單要顯示的狀態，由主介面更新。
+/// 選單與快捷欄要顯示的狀態，由主介面更新。
 #[derive(Clone, PartialEq, Default)]
 pub struct Look {
     pub mode: Option<Mode>,
@@ -56,6 +96,18 @@ pub struct Look {
     pub fallback: bool,
     pub csp5: bool,
     pub view: Vec<(&'static str, bool)>,
+    pub theme: Option<bool>,
+    pub lang: Option<Lang>,
+    pub color: Option<Lch>,
+    pub rgb: Rgb,
+    pub prev: Rgb,
+    /// 配色與明暗的基準
+    pub base: Option<Lch>,
+    pub recent: Vec<Rgb>,
+    pub palette: Vec<Swatch>,
+    pub palette_name: String,
+    /// 下方面板開著的分頁
+    pub tab: Option<u8>,
 }
 
 /// 「界面」子選單，順序就是顯示順序；空字串是分隔線。
@@ -72,6 +124,10 @@ struct Shared {
     look: Mutex<Look>,
     filter: Mutex<Option<Filter>>,
     gray: Arc<AtomicBool>,
+    bar: Mutex<quickbar::Config>,
+    /// 呼出快捷欄的快捷鍵，給主介面顯示
+    bar_key: Mutex<Option<Combo>>,
+    keys: Arc<chord::Control>,
 }
 
 /// 主介面這一端。`Default` 沒有背景執行緒，給測試用。
@@ -90,9 +146,10 @@ impl Default for Tools {
 }
 
 impl Tools {
-    pub fn start(wake: impl Fn() + Send + 'static) -> Self {
+    pub fn start(bar: quickbar::Config, wake: impl Fn() + Send + 'static) -> Self {
         let (tx, acts) = mpsc::channel();
-        let shared = Arc::new(Shared::default());
+        let shared = Arc::new(Shared { bar: Mutex::new(bar.clone()), ..Default::default() });
+        shared.keys.everywhere.store(bar.everywhere, Relaxed);
         let (s, t) = (shared.clone(), tx.clone());
         std::thread::spawn(move || run(s, Box::new(move |a| {
             let _ = t.send(a);
@@ -115,14 +172,55 @@ impl Tools {
         }
     }
 
+    fn post(&self, msg: u32, w: usize, l: isize) {
+        unsafe { PostMessageW(self.shared.window.load(Relaxed) as HWND, msg, w, l) };
+    }
+
     /// 在螢幕座標處打開 Halo 選單。
     pub fn open_menu(&self, (x, y): (i32, i32)) {
-        unsafe { PostMessageW(self.shared.window.load(Relaxed) as HWND, WM_MENU, x as usize, y as isize) };
+        self.post(WM_MENU, x as usize, y as isize);
+    }
+
+    /// 更換快捷欄的內容。
+    pub fn set_bar(&self, cfg: quickbar::Config) {
+        self.shared.keys.everywhere.store(cfg.everywhere, Relaxed);
+        *self.shared.bar.lock().unwrap() = cfg;
+        self.shared.keys.refresh();
+    }
+
+    pub fn bar_key(&self) -> Option<Combo> {
+        *self.shared.bar_key.lock().unwrap()
+    }
+
+    /// 打開修改快捷欄快捷鍵的視窗。
+    pub fn ask_bar_key(&self) {
+        self.post(WM_ASK, BAR as usize, 0);
+    }
+
+    /// 打開錄製按鍵的視窗，結果用 `Act::Recorded` 回報。
+    pub fn record(&self) {
+        self.post(WM_ASK, 0, 0);
+    }
+
+    /// 把主視窗用不到的按鍵交給繪畫軟體的視窗 `to`，例如 Ctrl+S。
+    pub fn pass_on(&self, to: Window, key: u32, mods: u32) {
+        self.post(WM_PASS, (mods as usize) << 16 | key as usize, to.0 as isize);
+    }
+
+    /// 告訴鍵盤監聽：是不是正在輸入框打字、另外綁定了哪個繪畫軟體。
+    pub fn set_focus(&self, typing: bool, app: Option<&str>) {
+        self.shared.keys.typing.store(typing, Relaxed);
+        let mut a = self.shared.keys.app.lock().unwrap();
+        if *a != app.unwrap_or_default() {
+            *a = app.unwrap_or_default().to_owned();
+            self.shared.keys.refresh();
+        }
     }
 
     /// 結束前收掉托盤圖示與濾鏡。不等背景執行緒，它可能正在等我們。
     pub fn stop(&self) {
         let h = self.shared.window.swap(0, Relaxed) as HWND;
+        self.shared.keys.stop();
         if !h.is_null() {
             tray(h, NIM_DELETE);
         }
@@ -156,6 +254,8 @@ struct State {
     /// 是我們自動收起的才自動還原，使用者自己最小化的不管
     hidden_by_us: bool,
     changed: Instant,
+    /// 兩鍵一起按的快捷鍵依序對應的編號
+    pairs: Vec<i32>,
     /// 選單上次沒選就關閉的時間
     dismissed: Option<Instant>,
 }
@@ -165,82 +265,18 @@ fn with<T>(f: impl FnOnce(&mut State) -> T) -> Option<T> {
     STATE.with_borrow_mut(|s| s.as_mut().map(f))
 }
 
-const HOTKEYS: [(i32, &str, &str); 2] =
-    [(SHOW, "toggle_minimize_hotkey", "切换窗口"), (GRAY, "toggle_filter_hotkey", "黑白滤镜")];
+const HOTKEYS: [(i32, &str, &str); 3] =
+    [(SHOW, "toggle_minimize_hotkey", "切换窗口"), (GRAY, "toggle_filter_hotkey", "黑白滤镜"), (BAR, "quick_bar_hotkey", "快捷栏")];
 
-/// （設定檔裡的名稱, 顯示名稱, 按鍵碼）；字母和數字另外處理。
-const KEYS: &[(&str, &str, VIRTUAL_KEY)] = &[
-    ("Space", "空格", VK_SPACE), ("Tab", "Tab", VK_TAB), ("Enter", "Enter", VK_RETURN),
-    ("Insert", "Insert", VK_INSERT), ("Delete", "Delete", VK_DELETE), ("Home", "Home", VK_HOME), ("End", "End", VK_END),
-    ("PgUp", "PageUp", VK_PRIOR), ("PgDn", "PageDown", VK_NEXT),
-    ("Up", "↑", VK_UP), ("Down", "↓", VK_DOWN), ("Left", "←", VK_LEFT), ("Right", "→", VK_RIGHT),
-    ("F1", "F1", VK_F1), ("F2", "F2", VK_F2), ("F3", "F3", VK_F3), ("F4", "F4", VK_F4), ("F5", "F5", VK_F5), ("F6", "F6", VK_F6), 
-    ("F7", "F7", VK_F7), ("F8", "F8", VK_F8), ("F9", "F9", VK_F9), ("F10", "F10", VK_F10), ("F11", "F11", VK_F11), ("F12", "F12", VK_F12), 
-    ("F13", "F13", VK_F13), ("F14", "F14", VK_F14), ("F15", "F15", VK_F15), ("F16", "F16", VK_F16), ("F17", "F17", VK_F17), ("F18", "F18", VK_F18), 
-    ("F19", "F19", VK_F19), ("F20", "F20", VK_F20), ("F21", "F21", VK_F21), ("F22", "F22", VK_F22), ("F23", "F23", VK_F23), ("F24", "F24", VK_F24), 
-    ("Numpad0", "小键盘 0", VK_NUMPAD0), ("Numpad1", "小键盘 1", VK_NUMPAD1), ("Numpad2", "小键盘 2", VK_NUMPAD2), 
-    ("Numpad3", "小键盘 3", VK_NUMPAD3), ("Numpad4", "小键盘 4", VK_NUMPAD4), ("Numpad5", "小键盘 5", VK_NUMPAD5), 
-    ("Numpad6", "小键盘 6", VK_NUMPAD6), ("Numpad7", "小键盘 7", VK_NUMPAD7), ("Numpad8", "小键盘 8", VK_NUMPAD8), 
-    ("Numpad9", "小键盘 9", VK_NUMPAD9),
-];
+static DARK: AtomicBool = AtomicBool::new(true);
 
-/// 解析原版的快捷鍵寫法：`^` Ctrl、`!` Alt、`+` Shift、`#` Win，加上按鍵名稱。
-fn parse_hotkey(s: &str) -> Option<(HOT_KEY_MODIFIERS, u32)> {
-    let s = s.trim();
-    let key = s.trim_start_matches(['^', '!', '+', '#']);
-    // `^+` 這種只有符號的寫法，最後一個符號其實不是按鍵
-    let mods = s[..s.len() - key.len()].chars().fold(0, |m, c| m | match c {
-        '^' => MOD_CONTROL,
-        '!' => MOD_ALT,
-        '+' => MOD_SHIFT,
-        _ => MOD_WIN,
-    });
-    let up = key.to_ascii_uppercase();
-    let vk = match up.as_str() {
-        k if k.len() == 1 && k.as_bytes()[0].is_ascii_alphanumeric() => k.as_bytes()[0] as u32,
-        "INS" => VK_INSERT as u32,
-        "DEL" => VK_DELETE as u32,
-        k => KEYS.iter().find(|n| n.0.eq_ignore_ascii_case(k))?.2 as u32,
-    };
-    usable(mods, vk).then_some((mods, vk))
-}
-
-/// 單獨一個字母當全域快捷鍵會讓人無法打字。
-fn usable(mods: u32, vk: u32) -> bool {
-    key_label(vk).is_some() && (mods != 0 || matches!(vk as u16, VK_F1..=VK_F24 | VK_NUMPAD0..=VK_NUMPAD9))
-}
-
-fn key_label(vk: u32) -> Option<&'static str> {
-    const CHARS: &str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    KEYS.iter().find(|k| k.2 as u32 == vk).map(|k| k.1)
-        .or_else(|| CHARS.bytes().position(|c| c as u32 == vk).map(|i| &CHARS[i..=i]))
-}
-
-fn mod_labels(mods: u32) -> Vec<&'static str> {
-    [(MOD_CONTROL, "Ctrl"), (MOD_ALT, "Alt"), (MOD_SHIFT, "Shift"), (MOD_WIN, "Win")].iter().filter(|m| mods & m.0 != 0).map(|m| m.1).collect()
-}
-
-/// 轉回設定檔的寫法，與原版相容。
-fn to_text(mods: u32, vk: u32) -> String {
-    let mut s: String = [(MOD_CONTROL, '^'), (MOD_ALT, '!'), (MOD_SHIFT, '+'), (MOD_WIN, '#')].iter().filter(|m| mods & m.0 != 0).map(|m| m.1).collect();
-    match KEYS.iter().find(|k| k.2 as u32 == vk) {
-        Some(k) => s += k.0,
-        None => s += &key_label(vk).unwrap_or_default().to_ascii_lowercase(),
-    }
-    s
-}
-
-/// 給人看的寫法，例如 Ctrl+Alt+K。
-fn pretty(text: &str) -> String {
-    parse_hotkey(text).map_or(text.to_owned(), |(m, k)| {
-        let mut v = mod_labels(m);
-        v.extend(key_label(k));
-        v.join("+")
-    })
+/// 選單、對話框跟著主介面的深淺色。
+pub fn set_dark(on: bool) {
+    DARK.store(on, Relaxed);
 }
 
 fn dark() -> bool {
-    Ini::load(data_dir().join("Config.ini")).map_or(true, |i| i.flag("dark_theme", true))
+    DARK.load(Relaxed)
 }
 
 fn message(text: &str) {
@@ -272,13 +308,42 @@ fn toggle_filter() {
     let ok = f.as_ref().map(Filter::toggle).is_some();
     drop(f);
     if !ok {
-        message("无法启用黑白滤镜。");
+        message(tr!("无法启用黑白滤镜。"));
     }
 }
 
 fn is_painting_app(exe: &str, title: &str) -> bool {
     matches!(exe, "clipstudiopaint.exe" | "sai2.exe" | "sai.exe" | "photoshop.exe")
         || ["PaintTool SAI", "CLIP STUDIO PAINT", "优动漫"].iter().any(|k| title.contains(k))
+}
+
+/// 是不是繪畫軟體的視窗；`bound` 是使用者另外綁定的程式。
+pub fn is_painting(w: Window, bound: Option<&str>) -> bool {
+    let exe = w.exe();
+    is_painting_app(&exe, &w.title()) || !exe.is_empty() && bound == Some(&exe)
+}
+
+/// 開著而且沒有最小化的繪畫軟體。
+pub fn painting_window(bound: Option<&str>) -> Option<Window> {
+    Window::largest(|w| !w.minimized() && is_painting(w, bound))
+}
+
+/// 把焦點交給 `w`，等它真的到了最前面。
+fn hand_over(w: Window) -> bool {
+    w.focus();
+    let there = (0..30).any(|_| {
+        std::thread::sleep(Duration::from_millis(10));
+        Window::foreground().is_some_and(|f| f.pid() == w.pid())
+    });
+    std::thread::sleep(Duration::from_millis(30)); // 讓它處理完切換視窗的訊息
+    there
+}
+
+/// 只有開著自動隱藏時，才需要定時看最前面是哪個程式。
+fn watch_front() {
+    if let Some((h, on)) = with(|s| (s.window, s.auto_hide)) {
+        unsafe { if on { SetTimer(h, 1, 100, None); } else { KillTimer(h, 1); } }
+    }
 }
 
 /// 切到別的程式時收起取色器，回到繪畫軟體時還原。
@@ -312,55 +377,204 @@ fn auto_hide_tick() {
 
 fn save() {
     if let Some(Err(e)) = with(|s| s.ini.save()) {
-        message(&format!("无法写入 hotkey.ini：{e}"));
+        message(&tr!("无法写入 hotkey.ini：{0}", e));
     }
 }
 
-fn register(id: i32, text: &str) -> Result<(), String> {
-    let (mods, vk) = parse_hotkey(text).ok_or_else(|| format!("无法识别“{text}”"))?;
-    let h = with(|s| s.window).unwrap_or(ptr::null_mut());
+/// 設定檔裡的快捷鍵。快捷欄沒設定過時用 X + C，清除過則是空白。
+fn hotkey_text(id: i32) -> Option<String> {
+    let key = HOTKEYS.iter().find(|h| h.0 == id)?.1;
+    let text = with(|s| s.ini.get(SETTINGS, key).map(str::to_owned)).flatten();
+    text.or((id == BAR).then(|| "x&c".to_owned())).filter(|s| !s.is_empty())
+}
+
+fn hotkey(id: i32) -> Option<Combo> {
+    hotkey_text(id).and_then(|s| Combo::parse(&s))
+}
+
+fn main_window() -> HWND {
+    with(|s| s.window).unwrap_or(ptr::null_mut())
+}
+
+/// 向系統登記一組快捷鍵。
+fn register(id: i32, c: Combo) -> Result<(), String> {
     unsafe {
-        UnregisterHotKey(h, id);
-        if RegisterHotKey(h, id, mods | MOD_NOREPEAT, vk) == 0 {
-            return Err(format!("“{}”已被其他程序占用", pretty(text)));
+        UnregisterHotKey(main_window(), id);
+        if RegisterHotKey(main_window(), id, c.mods | MOD_NOREPEAT, c.key) == 0 {
+            return Err(tr!("“{0}”已被其他程序占用", c.pretty()));
         }
     }
     Ok(())
 }
 
-fn saved(key: &str) -> Option<String> {
-    with(|s| s.ini.get(SETTINGS, key).map(str::to_owned)).flatten().filter(|s| !s.is_empty())
+/// 依設定登記所有快捷鍵，回傳無效的說明。兩鍵一起按的交給鍵盤監聽。
+fn register_all() -> Vec<String> {
+    let (mut pairs, mut errors) = (vec![], vec![]);
+    for (id, _, name) in HOTKEYS {
+        unsafe { UnregisterHotKey(main_window(), id) };
+        let Some(text) = hotkey_text(id) else { continue };
+        match Combo::parse(&text).filter(|c| c.usable()) {
+            None => errors.push(tr!("{0}快捷键无效：无法识别“{1}”。请从 Halo 菜单重新设置。", t(name), text)),
+            Some(c) if c.is_pair() => pairs.push((id, c)),
+            Some(c) => if let Err(e) = register(id, c) {
+                errors.push(tr!("{0}快捷键无效：{1}。请从 Halo 菜单重新设置。", t(name), e));
+            },
+        }
+    }
+    let label = hotkey(BAR);
+    with(|s| {
+        s.pairs = pairs.iter().map(|p| p.0).collect();
+        *s.shared.keys.chords.lock().unwrap() = pairs.into_iter().map(|p| p.1).collect();
+        *s.shared.bar_key.lock().unwrap() = label;
+        s.shared.keys.refresh();
+        (s.send)(Act::Refresh);
+    });
+    errors
+}
+
+/// 錄製按鍵、開著選單時，暫停監聽快捷鍵。
+fn paused<T>(f: impl FnOnce() -> T) -> T {
+    let set = |on| with(|s| {
+        s.shared.keys.paused.store(on, Relaxed);
+        s.shared.keys.refresh();
+    });
+    set(true);
+    let out = f();
+    set(false);
+    out
 }
 
 fn ask_hotkey(id: i32) {
     let (_, key, name) = *HOTKEYS.iter().find(|h| h.0 == id).expect("只會傳入表中的編號");
-    let (_, other_key, other_name) = *HOTKEYS.iter().find(|h| h.0 != id).expect("只會傳入表中的編號");
-    let old = saved(key).and_then(|s| parse_hotkey(&s)).unwrap_or_default();
-    let other = saved(other_key).and_then(|s| parse_hotkey(&s));
+    let others: Vec<_> = HOTKEYS.iter().filter(|h| h.0 != id).filter_map(|h| Some((hotkey(h.0)?, t(h.2)))).collect();
     // 錄製時先停用現有的快捷鍵，不然按下去會被攔走
-    let h = with(|s| s.window).unwrap_or(ptr::null_mut());
     for k in HOTKEYS {
-        unsafe { UnregisterHotKey(h, k.0) };
+        unsafe { UnregisterHotKey(main_window(), k.0) };
     }
     let check = move |text: &str| {
-        if parse_hotkey(text) == other {
-            return Err(format!("“{}”已经用于{other_name}", pretty(text)));
+        if let Some(c) = Combo::parse(text) {
+            if let Some(o) = others.iter().find(|o| o.0.same(c)) {
+                return Err(tr!("“{0}”已经用于{1}", c.pretty(), o.1));
+            }
+            if !c.is_pair() {
+                register(id, c)?;
+            }
         }
-        register(id, text)?;
         with(|s| s.ini.set(SETTINGS, key, text));
         Ok(())
     };
-    let changed = dialog::run(Dialog::hotkey(&format!("{name}快捷键"), old, dark(), Box::new(check)));
-    for (i, k, _) in HOTKEYS {
-        if !(changed && i == id) {
-            if let Some(s) = saved(k) {
-                let _ = register(i, &s);
-            }
-        }
-    }
+    let old = hotkey(id).unwrap_or_default();
+    let changed = paused(|| dialog::run(Dialog::hotkey(&tr!("{0}快捷键", t(name)), old, dark(), Box::new(check))));
+    register_all();
     if changed {
         save();
     }
+}
+
+/// 錄製快捷欄按鈕要代按的鍵，結果交給主介面。
+fn record_button() {
+    let got = std::rc::Rc::new(std::cell::Cell::new(None));
+    let g = got.clone();
+    let ok = paused(|| dialog::run(Dialog::button(dark(), Box::new(move |t| { g.set(Combo::parse(t)); Ok(()) }))));
+    if let Some(c) = got.get().filter(|_| ok) {
+        tell(Act::Recorded(c));
+    }
+}
+
+// ---------------------------------------------------------------- 快捷欄
+
+fn tell(a: Act) {
+    with(|s| (s.send)(a));
+}
+
+fn snapshot() -> (Look, bool, bool) {
+    with(|s| (s.shared.look.lock().unwrap().clone(), s.shared.gray.load(Relaxed), s.auto_hide)).unwrap_or_default()
+}
+
+/// 快捷欄開著而且會自動關閉時，Esc 也可以關掉它。
+fn bar_state(esc: bool) {
+    with(|s| {
+        s.shared.keys.esc.store(esc, Relaxed);
+        s.shared.keys.refresh();
+    });
+}
+
+/// 在 `at` 呼出快捷欄；已經開著而且滑鼠就在上面時關閉。
+fn toggle_bar(at: (i32, i32)) {
+    if with(|s| s.shared.keys.paused.load(Relaxed)) != Some(false) {
+        return;
+    }
+    if bar::covers(at) {
+        return bar::close();
+    }
+    let Some(cfg) = with(|s| s.shared.bar.lock().unwrap().clone()) else { return };
+    tell(Act::Refresh); // 視窗隱藏時也更新一次狀態
+    let (look, gray, hide) = snapshot();
+    bar::open(at, cfg, look, gray, hide);
+}
+
+fn tab_of(id: &str) -> Option<u8> {
+    ["tab_palette", "tab_harmony", "tab_ramp", "tab_oil", "tab_water"].iter().position(|t| *t == id).map(|i| i as u8)
+}
+
+fn mode_of(id: &str) -> Option<Mode> {
+    ["mode_csp", "mode_pick", "mode_udm", "mode_sai2", "mode_sai1", "mode_ps"].iter().position(|t| *t == id).map(|i| Mode::ALL[i])
+}
+
+/// 交給主介面處理的功能。
+fn item_act(id: &'static str) -> Option<Act> {
+    Some(match id {
+        "save" => Act::Save,
+        "import" => Act::Import,
+        "export" => Act::Export,
+        "settings" => Act::Settings,
+        "connect" => Act::Connect,
+        "fallback" => Act::Fallback,
+        "csp5" => Act::Csp5,
+        _ => return tab_of(id).map(Act::Tab).or(mode_of(id).map(Act::Mode))
+            .or((id == "global_hotkeys" || VIEW_ITEMS.iter().any(|v| v.0 == id)).then_some(Act::View(id))),
+    })
+}
+
+#[cfg(test)]
+fn item_known(id: &'static str) -> bool {
+    matches!(id, "gray" | "window" | "auto_hide" | "menu") || item_act(id).is_some()
+}
+
+/// 執行快捷欄上點到的功能。
+fn perform(d: Do) {
+    match d {
+        Do::Act(a) => tell(a),
+        Do::Customize => {
+            wake_window();
+            tell(Act::EditBar);
+        }
+        Do::Keys(c) => press_keys(c),
+        Do::Item("gray") => toggle_filter(),
+        Do::Item("window") => toggle_window(),
+        Do::Item("auto_hide") => choose(HIDE),
+        Do::Item("menu") => menu(main_window(), Some(crate::win::cursor())),
+        Do::Item(id) => if let Some(a) = item_act(id) {
+            // 要看得到主視窗才有意義的功能；其餘的隱藏著也能處理
+            if matches!(a, Act::Tab(_) | Act::Settings | Act::Import | Act::Export | Act::View("embed_csp" | "show_palette")) {
+                wake_window();
+            }
+            tell(a);
+        },
+    }
+}
+
+/// 替使用者按下繪畫軟體的快捷鍵。
+fn press_keys(c: Combo) {
+    let ours = Window::foreground().is_none_or(|w| w.pid() == std::process::id());
+    if ours {
+        // Halo 自己在最前面：先把焦點交給繪畫軟體
+        let bound = with(|s| s.shared.keys.app.lock().unwrap().clone()).unwrap_or_default();
+        if !painting_window(Some(&bound)).is_some_and(hand_over) {
+            return;
+        }
+    }
+    crate::win::send_keys(c.mods, c.key);
 }
 
 /// 讓系統選單跟著取色器的深淺色。這是 uxtheme 未公開的功能（135、136 號），找不到就維持原樣。
@@ -403,59 +617,75 @@ impl Menu {
 fn build_menu(l: &Look, gray: bool) -> Menu {
     let hide = with(|s| s.auto_hide).unwrap_or(false);
     // 右側列出目前的快捷鍵
-    let key = |i: usize| saved(HOTKEYS[i].1).map(|s| pretty(&s));
+    let key = |i: usize| hotkey(HOTKEYS[i].0).map(Combo::pretty);
     let on = |k: &str| l.view.iter().any(|v| v.0 == k && v.1);
     let m = Menu::new();
     let name = l.mode.map_or("", Mode::name);
-    m.item(0, &format!("{name}：{}", if l.ready { "已连接" } else { "未连接" }), false, false);
+    m.item(0, &tr!("{0}：{1}", name, if l.ready { tr!("已连接") } else { tr!("未连接") }), false, false);
     m.line();
-    m.sub("连接", |m| {
+    m.sub(tr!("连接"), |m| {
         for (i, x) in Mode::ALL.into_iter().enumerate() {
             m.item(MODES + i as i32, x.name(), l.mode == Some(x), true);
         }
         match l.mode {
             Some(Mode::CspDirect) => {
                 m.line();
-                m.item(CONNECT, if l.ready { "重新连接" } else { "立即连接" }, false, true);
-                m.item(FALLBACK, "兼容模式", l.fallback, true);
+                m.item(CONNECT, if l.ready { tr!("检查连接") } else { tr!("立即连接") }, false, true);
+                m.item(FALLBACK, tr!("兼容模式"), l.fallback, true);
             }
             Some(Mode::Pick) => {
                 m.line();
-                m.item(CSP5, "兼容 CSP 5.0", l.csp5, true);
+                m.item(CSP5, tr!("兼容 CSP 5.0"), l.csp5, true);
             }
             _ => {}
         }
     });
-    m.sub("界面", |m| {
+    m.sub(tr!("界面"), |m| {
         for (i, (k, label)) in VIEW_ITEMS.into_iter().enumerate() {
             let ok = match k {
                 "" => { m.line(); continue }
+                "dark_theme" => {
+                    let themes = [(None, tr!("跟随系统")), (Some(true), tr!("深色")), (Some(false), tr!("浅色"))];
+                    m.sub(tr!("外观"), |m| for (n, (x, name)) in themes.into_iter().enumerate() {
+                        m.item(THEMES + n as i32, name, l.theme == x, true);
+                    });
+                    m.sub(tr!("语言"), |m| {
+                        m.item(LANGS, &tr!("跟随系统（{0}）", Lang::system().name()), l.lang.is_none(), true);
+                        for x in Lang::ALL {
+                            m.item(LANGS + 1 + x as i32, x.name(), l.lang == Some(x), true);
+                        }
+                    });
+                    continue;
+                }
                 "embed_csp" => matches!(l.mode, Some(Mode::CspDirect | Mode::Pick)),
                 "dynamic_colorwheel_color" => on("enable_color_wheel"),
                 _ => true,
             };
-            m.item(VIEWS + i as i32, label, on(k), ok);
+            m.item(VIEWS + i as i32, t(label), on(k), ok);
         }
     });
-    m.sub("色板", |m| {
-        m.item(IMPORT, "导入…", false, true);
-        m.item(EXPORT, "导出…", false, true);
+    m.sub(tr!("色板"), |m| {
+        m.item(IMPORT, tr!("导入…"), false, true);
+        m.item(EXPORT, tr!("导出…"), false, true);
     });
-    m.sub("工具", |m| {
-        let with_key = |t: &str, i| key(i).map_or(t.to_owned(), |k| format!("{t}\t{k}"));
-        m.item(TOGGLE, &with_key("显示 / 隐藏窗口", 0), false, true);
-        m.item(FILTER, &with_key("黑白滤镜", 1), gray, true);
-        m.item(HIDE, "离开绘画软件时自动隐藏", hide, true);
+    m.sub(tr!("工具"), |m| {
+        let with_key = |s: &str, i| key(i).map_or(s.to_owned(), |k| format!("{s}\t{k}"));
+        m.item(TOGGLE, &with_key(tr!("显示 / 隐藏窗口"), 0), false, true);
+        m.item(FILTER, &with_key(tr!("黑白滤镜"), 1), gray, true);
+        m.item(HIDE, tr!("离开绘画软件时自动隐藏"), hide, true);
+        m.line();
+        m.item(OPEN_BAR, &with_key(tr!("呼出快捷栏"), 2), false, true);
+        m.item(EDIT_BAR, tr!("自定义快捷栏"), false, true);
     });
-    m.sub("快捷键", |m| {
+    m.sub(tr!("快捷键"), |m| {
         for (i, h) in HOTKEYS.into_iter().enumerate() {
-            m.item(h.0, &format!("{}…\t{}", h.2, key(i).unwrap_or("未设置".into())), false, true);
+            m.item(h.0, &format!("{}…\t{}", t(h.2), key(i).unwrap_or(tr!("未设置").into())), false, true);
         }
-        m.item(VIEWS + VIEW_ITEMS.len() as i32, "全局调色快捷键", on("global_hotkeys"), true);
+        m.item(VIEWS + VIEW_ITEMS.len() as i32, tr!("全局调色快捷键"), on("global_hotkeys"), true);
     });
     m.line();
-    m.item(SETUP, "设置与说明", false, true);
-    m.item(QUIT, "退出", false, true);
+    m.item(SETUP, tr!("设置与说明"), false, true);
+    m.item(QUIT, tr!("退出"), false, true);
     m
 }
 
@@ -467,6 +697,9 @@ fn act_of(id: i32) -> Option<Act> {
         IMPORT => Act::Import,
         EXPORT => Act::Export,
         SETUP => Act::Settings,
+        EDIT_BAR => Act::EditBar,
+        _ if id >= LANGS => Act::Language((id > LANGS).then(|| Lang::ALL.get((id - LANGS - 1) as usize).copied()).flatten()),
+        _ if id >= THEMES => Act::Theme([None, Some(true), Some(false)].get((id - THEMES) as usize).copied().flatten()),
         _ if id >= VIEWS => Act::View(VIEW_ITEMS.get((id - VIEWS) as usize).map_or("global_hotkeys", |v| v.0)),
         _ if id >= MODES => Act::Mode(*Mode::ALL.get((id - MODES) as usize)?),
         _ => return None,
@@ -489,7 +722,7 @@ fn menu(h: HWND, at: Option<(i32, i32)>) {
     let front = Window::foreground();
     let pick = unsafe {
         SetForegroundWindow(h); // 否則點選單外面不會關閉
-        let pick = TrackPopupMenu(m.0, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, x, y, 0, h, ptr::null());
+        let pick = paused(|| TrackPopupMenu(m.0, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, x, y, 0, h, ptr::null()));
         DestroyMenu(m.0);
         pick
     };
@@ -501,7 +734,7 @@ fn menu(h: HWND, at: Option<(i32, i32)>) {
             f.focus();
         }
     };
-    if matches!(pick, SHOW | GRAY) {
+    if matches!(pick, SHOW | GRAY | BAR) {
         choose(pick); // 先開對話框，交出焦點之後就拿不回來了
         give_back();
     } else {
@@ -513,7 +746,8 @@ fn menu(h: HWND, at: Option<(i32, i32)>) {
 fn choose(pick: i32) {
     match pick {
         0 => {}
-        SHOW | GRAY => ask_hotkey(pick),
+        SHOW | GRAY | BAR => ask_hotkey(pick),
+        OPEN_BAR => toggle_bar(crate::win::cursor()),
         TOGGLE => toggle_window(),
         FILTER => toggle_filter(),
         HIDE => {
@@ -522,6 +756,7 @@ fn choose(pick: i32) {
                 s.ini.set(SETTINGS, "auto_hide", s.auto_hide as u8);
                 !s.auto_hide && mem::take(&mut s.hidden_by_us)
             });
+            watch_front();
             save();
             if restore == Some(true) {
                 if let Some(k) = halo() {
@@ -582,16 +817,28 @@ fn icon() -> HICON {
     }
 }
 
+/// 按下了某個快捷鍵。
+fn pressed(id: i32, at: (i32, i32)) {
+    match id {
+        SHOW => toggle_window(),
+        GRAY => toggle_filter(),
+        BAR => toggle_bar(at),
+        _ => {}
+    }
+}
+
 unsafe extern "system" fn proc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     match msg {
         WM_TRAY if l as u32 == WM_RBUTTONUP => menu(h, None),
         WM_TRAY if l as u32 == WM_LBUTTONUP => toggle_window(),
         WM_MENU => menu(h, Some((w as i32, l as i32))),
-        WM_HOTKEY => match w as i32 {
-            SHOW => toggle_window(),
-            GRAY => toggle_filter(),
-            _ => {}
-        },
+        WM_HOTKEY => pressed(w as i32, crate::win::cursor()),
+        WM_CHORD if w == chord::ESC => bar::close(),
+        WM_CHORD => if let Some(id) = with(|s| s.pairs.get(w).copied()).flatten() { pressed(id, chord::unpack(l)) },
+        WM_ASK if dialog::focus_open() => {}
+        WM_ASK if w == 0 => record_button(),
+        WM_ASK => ask_hotkey(w as i32),
+        WM_PASS => if hand_over(Window(l as HWND)) { crate::win::repeat_keys((w >> 16) as u32, w as u16 as u32); },
         WM_TIMER => auto_hide_tick(),
         // 檔案總管重新啟動後，托盤圖示要再放一次
         _ if msg != 0 && msg == RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()) => tray(h, NIM_ADD),
@@ -605,7 +852,7 @@ fn run(shared: Arc<Shared>, send: Box<dyn Fn(Act)>) {
     unsafe { ImmDisableIME(0) };
     let ini = match Ini::load(data_dir().join("hotkey.ini")) {
         Ok(i) => i,
-        Err(e) => return message(&format!("无法读取 hotkey.ini：{e}")),
+        Err(e) => return message(&tr!("无法读取 hotkey.ini：{0}", e)),
     };
     let h = unsafe {
         let inst = GetModuleHandleW(ptr::null());
@@ -616,13 +863,13 @@ fn run(shared: Arc<Shared>, send: Box<dyn Fn(Act)>) {
     };
     let auto_hide = ini.flag("auto_hide", false);
     shared.window.store(h as isize, Relaxed);
-    STATE.set(Some(State { ini, window: h, shared, send, auto_hide, hidden_by_us: false, changed: Instant::now(), dismissed: None }));
+    let keys = shared.keys.clone();
+    STATE.set(Some(State { ini, window: h, shared, send, auto_hide, hidden_by_us: false, changed: Instant::now(), pairs: vec![], dismissed: None }));
     tray(h, NIM_ADD);
-    unsafe { SetTimer(h, 1, 100, None) };
-    for (id, key, name) in HOTKEYS {
-        if let Some(Err(e)) = saved(key).map(|s| register(id, &s)) {
-            message(&format!("{name}快捷键无效：{e}。请从 Halo 菜单重新设置。"));
-        }
+    watch_front();
+    keys.start(h, WM_CHORD);
+    for e in register_all() {
+        message(&e);
     }
     unsafe {
         let mut m: MSG = mem::zeroed();
@@ -638,30 +885,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn hotkey_syntax_from_original() {
-        assert_eq!(parse_hotkey("^!k"), Some((MOD_CONTROL | MOD_ALT, b'K' as u32)));
-        assert_eq!(parse_hotkey(" ^+K "), Some((MOD_CONTROL | MOD_SHIFT, b'K' as u32)));
-        assert_eq!(parse_hotkey("#Space"), Some((MOD_WIN, VK_SPACE as u32)));
-        assert_eq!(parse_hotkey("F2"), Some((0, VK_F2 as u32)));
-        assert_eq!(parse_hotkey("!Numpad3"), Some((MOD_ALT, VK_NUMPAD3 as u32)));
-        for bad in ["", "k", "^", "^!", "^F25", "^键", "Ctrl+K"] {
-            assert_eq!(parse_hotkey(bad), None, "{bad}");
-        }
-    }
-
-    #[test]
-    fn every_key_survives_saving() {
-        for vk in 0..256 {
-            if key_label(vk).is_some() {
-                let t = to_text(MOD_CONTROL | MOD_WIN, vk);
-                assert_eq!(parse_hotkey(&t), Some((MOD_CONTROL | MOD_WIN, vk)), "{t}");
-            }
-        }
-        assert_eq!(to_text(MOD_CONTROL | MOD_ALT, b'K' as u32), "^!k");
-        assert_eq!(pretty("#Space"), "Win+空格");
-    }
-
-    #[test]
     fn painting_apps() {
         assert!(is_painting_app("clipstudiopaint.exe", ""));
         assert!(is_painting_app("x.exe", "优动漫 PAINT"));
@@ -671,7 +894,7 @@ mod tests {
     #[test]
     fn menu_covers_every_switch() {
         let ini = Ini::load(std::env::temp_dir().join("halo-no-such.ini")).unwrap();
-        STATE.set(Some(State { ini, window: ptr::null_mut(), shared: Default::default(), send: Box::new(|_| {}), auto_hide: false, hidden_by_us: false, changed: Instant::now(), dismissed: None }));
+        STATE.set(Some(State { ini, window: ptr::null_mut(), shared: Default::default(), send: Box::new(|_| {}), auto_hide: false, hidden_by_us: false, changed: Instant::now(), pairs: vec![], dismissed: None }));
         let l = Look { mode: Some(Mode::CspDirect), ready: true, view: vec![("dark_theme", true)], ..Default::default() };
         let m = build_menu(&l, false);
         let mut ids = vec![];
@@ -685,7 +908,7 @@ mod tests {
         }
         walk(m.0, &mut ids);
         ids.retain(|i| *i > 0);
-        for id in [SHOW, GRAY, HIDE, QUIT, TOGGLE, FILTER, CONNECT, FALLBACK, IMPORT, EXPORT, SETUP] {
+        for id in [SHOW, GRAY, BAR, OPEN_BAR, EDIT_BAR, HIDE, QUIT, TOGGLE, FILTER, CONNECT, FALLBACK, IMPORT, EXPORT, SETUP] {
             assert_eq!(ids.iter().filter(|i| **i == id).count(), 1, "{id}");
         }
         let acts: Vec<Act> = ids.iter().filter_map(|i| act_of(*i)).collect();

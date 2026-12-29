@@ -106,14 +106,14 @@ pub struct Writer {
 
 impl Writer {
     pub fn open(t: &Target, ini: &Ini) -> Result<Self, String> {
-        let name = t.name;
-        let window = t.main_window().ok_or_else(|| format!("{name} 未运行"))?;
+        let name = crate::lang::t(t.name);
+        let window = t.main_window().ok_or_else(|| tr!("{0} 未运行", name))?;
         let offset = ini.get(t.section, "offset").and_then(|s| usize::from_str_radix(s.trim_start_matches("0x"), 16).ok())
-            .ok_or_else(|| format!("还没有绑定 {name}：把鼠标停在 {name} 的前景色色块上，按 M 键"))?;
+            .ok_or_else(|| tr!("还没有绑定 {0}：把鼠标停在 {0} 的前景色色块上，按 M 键", name))?;
         let order = if ini.get(t.section, "order") == Some("rgb") { Order::Rgb } else { Order::Bgr };
         let proc = Process::open(window.pid()).ok_or_else(|| denied(name))?;
         if ini.get(t.section, "stamp") != Some(proc.stamp().as_str()) {
-            return Err(format!("{name} 的版本已改变，请重新把鼠标停在前景色色块上按 M 键"));
+            return Err(tr!("{0} 的版本已改变，请重新把鼠标停在前景色色块上按 M 键", name));
         }
         Ok(Self { proc, window, spot: Spot { offset, order }, order })
     }
@@ -135,16 +135,16 @@ impl Writer {
 }
 
 pub fn denied(name: &str) -> String {
-    format!("无法访问 {name}。如果它以管理员身份运行，取色器也需要以管理员身份运行")
+    tr!("无法访问 {0}。如果它以管理员身份运行，取色器也需要以管理员身份运行", name)
 }
 
 pub fn bind(t: &Target, search: &mut Search, pos: (i32, i32), ini: &mut Ini) -> Result<String, String> {
-    let name = t.name;
+    let name = crate::lang::t(t.name);
     let w = Window::at(pos).filter(|w| (t.matches)(*w))
-        .ok_or_else(|| format!("鼠标下面不是 {name} 的窗口，请停在它的前景色色块上再按 M 键"))?;
-    let rgb = crate::win::pixel(pos).ok_or("读不到鼠标下的颜色")?;
+        .ok_or_else(|| tr!("鼠标下面不是 {0} 的窗口，请停在它的前景色色块上再按 M 键", name))?;
+    let rgb = crate::win::pixel(pos).ok_or(tr!("读不到鼠标下的颜色"))?;
     if !usable_for_search(rgb) {
-        return Err(format!("请先在 {name} 里选一个鲜艳的颜色（比如橙色），再把鼠标停在前景色色块上按 M 键"));
+        return Err(tr!("请先在 {0} 里选一个鲜艳的颜色（比如橙色），再把鼠标停在前景色色块上按 M 键", name));
     }
     let proc = Process::open(w.pid()).ok_or_else(|| denied(name))?;
     match search.step(proc.pid, &proc.globals(), rgb) {
@@ -152,10 +152,10 @@ pub fn bind(t: &Target, search: &mut Search, pos: (i32, i32), ini: &mut Ini) -> 
             ini.set(t.section, "offset", format!("0x{:X}", s.offset));
             ini.set(t.section, "order", if s.order == Order::Rgb { "rgb" } else { "bgr" });
             ini.set(t.section, "stamp", proc.stamp());
-            Ok(format!("{name} 绑定成功"))
+            Ok(tr!("{0} 绑定成功", name))
         }
-        Step::Again(n) => Err(format!("找到 {n} 个可能的位置。请在 {name} 里换一个鲜艳的颜色，再按一次 M 键")),
-        Step::NotFound => Err("没有找到这个颜色，请确认鼠标停在前景色色块上，然后重试".into()),
+        Step::Again(n) => Err(tr!("找到 {0} 个可能的位置。请在 {1} 里换一个鲜艳的颜色，再按一次 M 键", n, name)),
+        Step::NotFound => Err(tr!("没有找到这个颜色，请确认鼠标停在前景色色块上，然后重试").into()),
     }
 }
 

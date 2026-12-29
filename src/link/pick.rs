@@ -15,8 +15,8 @@ pub struct Pick {
 
 impl Pick {
     pub fn open(ini: &Ini, key: u8, slow: bool) -> Result<Self, String> {
-        let exe = ini.get(SECTION, "exe").ok_or("还没有绑定窗口：把鼠标停在绘画软件的标题栏上，按 H 键")?;
-        let window = Window::main_of(exe).ok_or_else(|| format!("{exe} 未运行"))?;
+        let exe = ini.get(SECTION, "exe").ok_or(tr!("还没有绑定窗口：把鼠标停在绘画软件的标题栏上，按 H 键"))?;
+        let window = Window::main_of(exe).ok_or_else(|| tr!("{0} 未运行", exe))?;
         Ok(Self { window, swatch: swatch(ini), key, wait: Duration::from_millis(if slow { 160 } else { 60 }) })
     }
 
@@ -63,23 +63,23 @@ pub fn read_swatch(w: Window, (x, y): (i32, i32)) -> Option<Rgb> {
 
 pub fn bind_window(pos: (i32, i32), ini: &mut Ini) -> Result<String, String> {
     let w = Window::at(pos).filter(|w| w.pid() != std::process::id())
-        .ok_or("请先把鼠标移到绘画软件的标题栏上，再按 H 键")?;
+        .ok_or(tr!("请先把鼠标移到绘画软件的标题栏上，再按 H 键"))?;
     let exe = w.exe();
     if exe.is_empty() {
-        return Err("无法识别这个窗口。如果它以管理员身份运行，取色器也需要以管理员身份运行".into());
+        return Err(tr!("无法识别这个窗口。如果它以管理员身份运行，取色器也需要以管理员身份运行").into());
     }
     ini.set(SECTION, "exe", &exe);
-    Ok(format!("已绑定窗口 {exe}"))
+    Ok(tr!("已绑定窗口 {0}", exe))
 }
 
 pub fn bind_swatch(pos: (i32, i32), exe: Option<&str>, ini: &mut Ini) -> Result<String, String> {
-    let exe = exe.or(ini.get(SECTION, "exe")).ok_or("请先把鼠标停在绘画软件的标题栏上，按 H 键绑定窗口")?;
-    let main = Window::main_of(exe).ok_or_else(|| format!("{exe} 未运行"))?;
+    let exe = exe.or(ini.get(SECTION, "exe")).ok_or(tr!("请先把鼠标停在绘画软件的标题栏上，按 H 键绑定窗口"))?;
+    let main = Window::main_of(exe).ok_or_else(|| tr!("{0} 未运行", exe))?;
     if Window::at(pos).map(Window::pid) != Some(main.pid()) {
-        return Err(format!("鼠标下面不是 {exe} 的窗口，请停在它的前景色色块上再按 M 键"));
+        return Err(tr!("鼠标下面不是 {0} 的窗口，请停在它的前景色色块上再按 M 键", exe));
     }
-    let r = main.rect().ok_or("读不到窗口位置")?;
+    let r = main.rect().ok_or(tr!("读不到窗口位置"))?;
     ini.set(SECTION, "x", pos.0 - r.left);
     ini.set(SECTION, "y", pos.1 - r.top);
-    Ok("已绑定前景色位置".into())
+    Ok(tr!("已绑定前景色位置").into())
 }

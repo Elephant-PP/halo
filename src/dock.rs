@@ -1,7 +1,7 @@
 //! 自動貼邊隱藏：視窗靠在螢幕邊緣、滑鼠離開後收起，只留一條細邊。
 
 use crate::win::{self, Window};
-use std::{sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex}, time::{Duration, Instant}};
+use std::{sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex, OnceLock}, thread::{self, Thread}, time::{Duration, Instant}};
 use windows_sys::Win32::{Foundation::{POINT, RECT}, Graphics::Gdi::*, UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*}};
 
 const STRIP: i32 = 6;
@@ -49,9 +49,10 @@ fn place(w: Window, x: i32, y: i32) {
 
 #[derive(Clone, Default)]
 pub struct Dock {
-    pub enabled: Arc<AtomicBool>,
+    enabled: Arc<AtomicBool>,
     /// 收起前的左上角；`None` 表示目前沒有收起
     home: Arc<Mutex<Option<(i32, i32)>>>,
+    thread: Arc<OnceLock<Thread>>,
 }
 
 impl Dock {
@@ -60,12 +61,26 @@ impl Dock {
         *self.home.lock().unwrap()
     }
 
+    pub fn set(&self, on: bool) {
+        if self.enabled.swap(on, Ordering::Relaxed) != on {
+            if let Some(t) = self.thread.get() {
+                t.unpark();
+            }
+        }
+    }
+
     pub fn run(&self, w: Window) {
         let me = self.clone();
-        std::thread::spawn(move || {
+        let t = thread::spawn(move || {
             let mut away: Option<Instant> = None;
             while let Some(r) = w.rect() {
-                std::thread::sleep(Duration::from_millis(80));
+                // 沒開這個功能就睡著，等 `set` 叫醒
+                if !me.enabled.load(Ordering::Relaxed) && me.home().is_none() {
+                    thread::park();
+                    away = None;
+                    continue;
+                }
+                thread::sleep(Duration::from_millis(80));
                 let enabled = me.enabled.load(Ordering::Relaxed);
                 let hovering = contains(&r, win::cursor(), 1);
                 let held = unsafe { GetAsyncKeyState(VK_LBUTTON as i32) } < 0;
@@ -98,6 +113,7 @@ impl Dock {
                 place(w, x, y);
             }
         });
+        let _ = self.thread.set(t.thread().clone());
     }
 }
 

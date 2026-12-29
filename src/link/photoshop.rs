@@ -140,16 +140,16 @@ impl Photoshop {
         unsafe {
             let mut id = mem::zeroed();
             if CLSIDFromProgID(wide("Photoshop.Application").as_ptr(), &mut id) < 0 {
-                return Err("没有安装 Photoshop".into());
+                return Err(tr!("没有安装 Photoshop").into());
             }
             let mut unk = ptr::null_mut();
             if GetActiveObject(&id, ptr::null_mut(), &mut unk) < 0 || unk.is_null() {
-                return Err("Photoshop 未运行。如果它以管理员身份运行，取色器也需要以管理员身份运行".into());
+                return Err(tr!("Photoshop 未运行。如果它以管理员身份运行，取色器也需要以管理员身份运行").into());
             }
             let unk = Object(unk);
             let mut disp = ptr::null_mut();
             if (unk.vt().query)(unk.0, &IID_IDISPATCH, &mut disp) < 0 {
-                return Err("无法与 Photoshop 通信".into());
+                return Err(tr!("无法与 Photoshop 通信").into());
             }
             Ok(Self { app: Object(disp), _com: com })
         }

@@ -1,0 +1,3873 @@
+# Halo 介面文字。每組九行，依序為：
+# 简体中文（同時是程式裡的原文）、繁體中文、English、日本語、한국어、Español、Français、Deutsch、Português
+# 組與組之間空一行；{0}、{1} 是會代入的內容，\n 是換行；開頭有 ~ 的是快捷欄按鈕用的短標籤，沒有另外寫的就用一般的。
+
+色板
+色板
+Palette
+パレット
+팔레트
+Paleta
+Palette
+Palette
+Paleta
+
+配色
+配色
+Harmony
+配色
+배색
+Armonía
+Harmonie
+Harmonie
+Harmonia
+
+明暗
+明暗
+Shades
+明暗
+명암
+Tonos
+Nuances
+Stufen
+Tons
+
+油彩
+油彩
+Oil
+油彩
+유화
+Óleo
+Huile
+Öl
+Óleo
+
+水彩
+水彩
+Watercolor
+水彩
+수채
+Acuarela
+Aquarelle
+Aquarell
+Aquarela
+
+无法读取 Config.ini：{0}
+無法讀取 Config.ini：{0}
+Can't read Config.ini: {0}
+Config.ini を読み込めません：{0}
+Config.ini를 읽을 수 없습니다: {0}
+No se puede leer Config.ini: {0}
+Impossible de lire Config.ini : {0}
+Config.ini kann nicht gelesen werden: {0}
+Não foi possível ler Config.ini: {0}
+
+Ctrl+Alt+Shift+{0} 已被其他程序占用
+Ctrl+Alt+Shift+{0} 已被其他程式佔用
+Ctrl+Alt+Shift+{0} is already used by another program
+Ctrl+Alt+Shift+{0} は他のアプリで使われています
+다른 프로그램이 이미 Ctrl+Alt+Shift+{0} 키를 사용 중입니다
+Otro programa ya usa Ctrl+Alt+Shift+{0}
+Ctrl+Alt+Shift+{0} est déjà utilisé par un autre programme
+Ctrl+Alt+Shift+{0} wird schon von einem anderen Programm verwendet
+Outro programa já usa Ctrl+Alt+Shift+{0}
+
+无法写入 Config.ini：{0}
+無法寫入 Config.ini：{0}
+Can't save Config.ini: {0}
+Config.ini に書き込めません：{0}
+Config.ini를 저장할 수 없습니다: {0}
+No se puede guardar Config.ini: {0}
+Impossible d'enregistrer Config.ini : {0}
+Config.ini kann nicht gespeichert werden: {0}
+Não foi possível salvar Config.ini: {0}
+
+无法保存色板：{0}
+無法儲存色板：{0}
+Can't save the palettes: {0}
+パレットを保存できません：{0}
+팔레트를 저장할 수 없습니다: {0}
+No se pueden guardar las paletas: {0}
+Impossible d'enregistrer les palettes : {0}
+Paletten können nicht gespeichert werden: {0}
+Não foi possível salvar as paletas: {0}
+
+已把 {0} 存入“{1}”
+已把 {0} 存入「{1}」
+Added {0} to “{1}”
+{0} を「{1}」に追加しました
+“{1}”에 {0} 색을 추가했습니다
+{0} añadido a «{1}»
+{0} ajouté à « {1} »
+{0} zu „{1}“ hinzugefügt
+{0} adicionado a “{1}”
+
+请先把鼠标停在绘画软件的标题栏上，按 H 键绑定窗口
+請先把滑鼠停在繪畫軟體的標題列上，按 H 鍵綁定視窗
+First point at the title bar of your painting app and press H to link its window
+先にペイントソフトのタイトルバーにマウスを合わせ、H キーでウィンドウを登録してください
+먼저 그림 프로그램의 제목 표시줄에 마우스를 올리고 H 키를 눌러 창을 등록하세요
+Primero apunta a la barra de título del programa de dibujo y pulsa H para vincular su ventana
+Pointez d'abord la barre de titre du logiciel de dessin et appuyez sur H pour lier sa fenêtre
+Zeige zuerst auf die Titelleiste des Malprogramms und drücke H, um sein Fenster zu verknüpfen
+Primeiro aponte para a barra de título do programa de pintura e pressione H para vincular a janela
+
+关闭
+關閉
+Close
+閉じる
+닫기
+Cerrar
+Fermer
+Schließen
+Fechar
+
+最小化
+最小化
+Minimize
+最小化
+최소화
+Minimizar
+Réduire
+Minimieren
+Minimizar
+
+取消嵌入，恢复成独立窗口
+取消嵌入，恢復成獨立視窗
+Stop embedding and use a separate window
+埋め込みをやめて独立したウィンドウに戻す
+내장을 풀고 독립 창으로 되돌리기
+Dejar de incrustar y usar una ventana aparte
+Ne plus intégrer, revenir à une fenêtre séparée
+Einbettung beenden und eigenes Fenster verwenden
+Desencaixar e usar uma janela separada
+
+绘画软件打开后会自动嵌入，点击取消
+繪畫軟體打開後會自動嵌入，點擊取消
+Will embed itself when your painting app opens. Click to cancel
+ペイントソフトを開くと自動で埋め込みます。クリックで取り消し
+그림 프로그램을 열면 자동으로 내장됩니다. 클릭하면 취소됩니다
+Se incrustará al abrir el programa de dibujo. Haz clic para cancelar
+S'intégrera à l'ouverture du logiciel de dessin. Cliquez pour annuler
+Wird beim Öffnen des Malprogramms eingebettet. Zum Abbrechen klicken
+Será encaixado quando o programa de pintura abrir. Clique para cancelar
+
+嵌入绘画软件窗口
+嵌入繪畫軟體視窗
+Embed in the painting app
+ペイントソフトに埋め込む
+그림 프로그램 창에 내장
+Incrustar en el programa de dibujo
+Intégrer au logiciel de dessin
+In das Malprogramm einbetten
+Encaixar no programa de pintura
+
+返回
+返回
+Back
+戻る
+뒤로
+Volver
+Retour
+Zurück
+Voltar
+
+设置与说明
+設定與說明
+Settings & help
+設定とヘルプ
+설정 및 도움말
+Ajustes y ayuda
+Réglages et aide
+Einstellungen & Hilfe
+Configurações e ajuda
+
+收起色板与配色
+收起色板與配色
+Hide palette and harmony
+パレットと配色を閉じる
+팔레트와 배색 접기
+Ocultar paleta y armonía
+Masquer palette et harmonie
+Palette und Harmonie ausblenden
+Ocultar paleta e harmonia
+
+展开色板与配色
+展開色板與配色
+Show palette and harmony
+パレットと配色を開く
+팔레트와 배색 펼치기
+Mostrar paleta y armonía
+Afficher palette et harmonie
+Palette und Harmonie einblenden
+Mostrar paleta e harmonia
+
+Halo 菜单
+Halo 選單
+Halo menu
+Halo メニュー
+Halo 메뉴
+Menú de Halo
+Menu Halo
+Halo-Menü
+Menu do Halo
+
+{0}：{1}
+{0}：{1}
+{0}: {1}
+{0}：{1}
+{0}: {1}
+{0}: {1}
+{0} : {1}
+{0}: {1}
+{0}: {1}
+
+撤销
+復原
+Undo
+元に戻す
+실행 취소
+Deshacer
+Annuler
+Rückgängig
+Desfazer
+
+点击关闭
+點擊關閉
+Click to close
+クリックで閉じる
+클릭하면 닫힙니다
+Clic para cerrar
+Cliquer pour fermer
+Zum Schließen klicken
+Clique para fechar
+
+连接
+連接
+Connect
+接続
+연결
+Conectar
+Connecter
+Verbinden
+Conectar
+
+没有自动认出二维码时，点这里扫描整个屏幕
+沒有自動認出 QR 碼時，點這裡掃描整個螢幕
+If the QR code isn't found automatically, click here to scan the whole screen
+QR コードが自動で認識されないときは、ここをクリックして画面全体を読み取ります
+QR 코드가 자동으로 인식되지 않으면 여기를 눌러 화면 전체를 스캔하세요
+Si el código QR no se detecta solo, haz clic aquí para escanear toda la pantalla
+Si le QR code n'est pas détecté tout seul, cliquez ici pour scanner tout l'écran
+Wird der QR-Code nicht automatisch erkannt, hier klicken, um den ganzen Bildschirm zu scannen
+Se o código QR não for detectado sozinho, clique aqui para ler a tela inteira
+
+空间不够，请把窗口拉高一点再展开
+空間不夠，請把視窗拉高一點再展開
+Not enough room. Make the window taller first
+スペースが足りません。ウィンドウを縦に広げてから開いてください
+공간이 부족합니다. 창을 더 높게 늘린 뒤 펼치세요
+No hay espacio. Primero haz más alta la ventana
+Pas assez de place. Agrandissez d'abord la fenêtre en hauteur
+Zu wenig Platz. Mach das Fenster zuerst höher
+Espaço insuficiente. Primeiro aumente a altura da janela
+
+亮度
+亮度
+Lightness
+明度
+명도
+Luminosidad
+Luminosité
+Helligkeit
+Luminosidade
+
+彩度
+彩度
+Chroma
+彩度
+채도
+Croma
+Chroma
+Chroma
+Croma
+
+色相
+色相
+Hue
+色相
+색상
+Matiz
+Teinte
+Farbton
+Matiz
+
+换回
+換回
+Previous
+前の色
+이전 색
+Anterior
+Précédente
+Vorherige
+Anterior
+
+上一个颜色 {0}
+上一個顏色 {0}
+Previous color {0}
+前の色 {0}
+이전 색 {0}
+Color anterior {0}
+Couleur précédente {0}
+Vorherige Farbe {0}
+Cor anterior {0}
+
+当前颜色 {0}
+目前顏色 {0}
+Current color {0}
+現在の色 {0}
+현재 색 {0}
+Color actual {0}
+Couleur actuelle {0}
+Aktuelle Farbe {0}
+Cor atual {0}
+
+颜色格式应为 #RRGGBB
+顏色格式應為 #RRGGBB
+Use the format #RRGGBB
+#RRGGBB の形式で入力してください
+#RRGGBB 형식으로 입력하세요
+Usa el formato #RRGGBB
+Utilisez le format #RRGGBB
+Bitte das Format #RRGGBB verwenden
+Use o formato #RRGGBB
+
+管理
+管理
+Manage
+管理
+관리
+Gestionar
+Gérer
+Verwalten
+Gerenciar
+
+新建色板
+新增色板
+New palette
+新規パレット
+새 팔레트
+Nueva paleta
+Nouvelle palette
+Neue Palette
+Nova paleta
+
+重命名
+重新命名
+Rename
+名前を変更
+이름 바꾸기
+Cambiar nombre
+Renommer
+Umbenennen
+Renomear
+
+导入…
+匯入…
+Import…
+読み込み…
+가져오기…
+Importar…
+Importer…
+Importieren…
+Importar…
+
+导出…
+匯出…
+Export…
+書き出し…
+내보내기…
+Exportar…
+Exporter…
+Exportieren…
+Exportar…
+
+删除色板
+刪除色板
+Delete palette
+パレットを削除
+팔레트 삭제
+Eliminar paleta
+Supprimer la palette
+Palette löschen
+Excluir paleta
+
+{0}（{1}）
+{0}（{1}）
+{0} ({1})
+{0}（{1}）
+{0} ({1})
+{0} ({1})
+{0} ({1})
+{0} ({1})
+{0} ({1})
+
+删除
+刪除
+Delete
+削除
+삭제
+Eliminar
+Supprimer
+Löschen
+Excluir
+
+新建
+新增
+Create
+作成
+만들기
+Crear
+Créer
+Erstellen
+Criar
+
+确定
+確定
+OK
+OK
+확인
+Aceptar
+OK
+OK
+OK
+
+取消
+取消
+Cancel
+キャンセル
+취소
+Cancelar
+Annuler
+Abbrechen
+Cancelar
+
+删除“{0}”？
+刪除「{0}」？
+Delete “{0}”?
+「{0}」を削除しますか？
+“{0}” 팔레트를 삭제할까요?
+¿Eliminar «{0}»?
+Supprimer « {0} » ?
+„{0}“ löschen?
+Excluir “{0}”?
+
+颜色名称
+顏色名稱
+Color name
+色の名前
+색 이름
+Nombre del color
+Nom de la couleur
+Name der Farbe
+Nome da cor
+
+色板名称
+色板名稱
+Palette name
+パレット名
+팔레트 이름
+Nombre de la paleta
+Nom de la palette
+Name der Palette
+Nome da paleta
+
+已删除“{0}”
+已刪除「{0}」
+Deleted “{0}”
+「{0}」を削除しました
+“{0}” 팔레트를 삭제했습니다
+«{0}» eliminada
+« {0} » supprimée
+„{0}“ gelöscht
+“{0}” excluída
+
+改名
+改名
+Rename
+名前を変更
+이름 바꾸기
+Cambiar nombre
+Renommer
+Umbenennen
+Renomear
+
+换成当前颜色
+換成目前顏色
+Replace with current color
+現在の色に置き換える
+현재 색으로 바꾸기
+Reemplazar por el color actual
+Remplacer par la couleur actuelle
+Durch aktuelle Farbe ersetzen
+Substituir pela cor atual
+
+往前移
+往前移
+Move left
+前へ移動
+앞으로 이동
+Mover a la izquierda
+Déplacer à gauche
+Nach links
+Mover para a esquerda
+
+往后移
+往後移
+Move right
+後ろへ移動
+뒤로 이동
+Mover a la derecha
+Déplacer à droite
+Nach rechts
+Mover para a direita
+
+加入当前颜色
+加入目前顏色
+Add current color
+現在の色を追加
+현재 색 추가
+Añadir color actual
+Ajouter la couleur actuelle
+Aktuelle Farbe hinzufügen
+Adicionar cor atual
+
+点击加号，把当前颜色存进来。
+點擊加號，把目前顏色存進來。
+Click the plus sign to add the current color.
+「＋」をクリックすると、現在の色を追加できます。
+더하기 기호를 누르면 현재 색이 추가됩니다.
+Haz clic en el signo más para añadir el color actual.
+Cliquez sur le signe plus pour ajouter la couleur actuelle.
+Auf das Plus klicken, um die aktuelle Farbe hinzuzufügen.
+Clique no sinal de mais para adicionar a cor atual.
+
+已把 {0} 换成 {1}
+已把 {0} 換成 {1}
+Replaced {0} with {1}
+{0} を {1} に置き換えました
+{0} 색을 {1} 색으로 바꿨습니다
+{0} reemplazado por {1}
+{0} remplacé par {1}
+{0} durch {1} ersetzt
+{0} substituído por {1}
+
+已删除 {0}
+已刪除 {0}
+Deleted {0}
+{0} を削除しました
+{0} 색을 삭제했습니다
+{0} eliminado
+{0} supprimé
+{0} gelöscht
+{0} excluído
+
+存
+存
++
+保存
+저장
++
++
++
++
+
+存入当前色板
+存入目前色板
+Save to the current palette
+現在のパレットに保存
+현재 팔레트에 저장
+Guardar en la paleta actual
+Enregistrer dans la palette actuelle
+In der aktuellen Palette speichern
+Salvar na paleta atual
+
+全部存入色板
+全部存入色板
+Save all to palette
+すべてパレットに保存
+모두 팔레트에 저장
+Guardar todo en la paleta
+Tout enregistrer dans la palette
+Alle in Palette speichern
+Salvar tudo na paleta
+
+同一色相，由暗到亮等距排列。
+同一色相，由暗到亮等距排列。
+One hue in even steps from dark to light.
+同じ色相を、暗い色から明るい色まで等間隔に並べています。
+같은 색상을 어두운 색부터 밝은 색까지 고르게 나눈 것입니다.
+Un mismo matiz en pasos iguales, de oscuro a claro.
+Une même teinte en paliers réguliers, du sombre au clair.
+Ein Farbton in gleichmäßigen Stufen von dunkel bis hell.
+Um mesmo matiz em passos iguais, do escuro ao claro.
+
+已把 {0} 个颜色存入“{1}”
+已把 {0} 個顏色存入「{1}」
+Added {0} colors to “{1}”
+{0} 色を「{1}」に保存しました
+“{1}”에 색 {0}개를 추가했습니다
+{0} colores añadidos a «{1}»
+{0} couleurs ajoutées à « {1} »
+{0} Farben zu „{1}“ hinzugefügt
+{0} cores adicionadas a “{1}”
+
+连接方式
+連接方式
+Connection
+接続
+연결
+Conexión
+Connexion
+Verbindung
+Conexão
+
+检查连接
+檢查連線
+Check connection
+接続を確認
+연결 확인
+Comprobar conexión
+Vérifier la connexion
+Verbindung prüfen
+Verificar conexão
+
+兼容模式
+相容模式
+Compatibility mode
+互換モード
+호환 모드
+Modo de compatibilidad
+Mode de compatibilité
+Kompatibilitätsmodus
+Modo de compatibilidade
+
+从 CSP 的前景色色块读取颜色
+從 CSP 的前景色色塊讀取顏色
+Reads the color from CSP's main color swatch
+CSP のメインカラーの表示から色を読み取ります
+CSP의 메인 컬러 표시에서 색을 읽습니다
+Lee el color del recuadro de color principal de CSP
+Lit la couleur dans la case de couleur principale de CSP
+Liest die Farbe aus dem Hauptfarbfeld von CSP
+Lê a cor do quadro de cor principal do CSP
+
+兼容 CSP 5.0
+相容 CSP 5.0
+CSP 5.0 compatibility
+CSP 5.0 に対応
+CSP 5.0 호환
+Compatible con CSP 5.0
+Compatible avec CSP 5.0
+Kompatibel mit CSP 5.0
+Compatível com CSP 5.0
+
+给绘画软件更长的反应时间，颜色设置不稳定时勾选
+給繪畫軟體更長的反應時間，顏色設定不穩定時勾選
+Gives the painting app more time to react. Turn this on if colors aren't set reliably
+ペイントソフトの応答を長めに待ちます。色がうまく設定されないときにオンにしてください
+그림 프로그램의 반응을 더 오래 기다립니다. 색이 제대로 설정되지 않을 때 켜세요
+Da más tiempo de respuesta al programa de dibujo. Actívalo si los colores no siempre se aplican
+Laisse plus de temps au logiciel de dessin. À cocher si les couleurs ne passent pas toujours
+Gibt dem Malprogramm mehr Zeit. Einschalten, wenn Farben nicht zuverlässig übernommen werden
+Dá mais tempo de resposta ao programa de pintura. Ative se as cores falharem às vezes
+
+辅助键 Ctrl+Shift+Alt+
+輔助鍵 Ctrl+Shift+Alt+
+Helper key Ctrl+Shift+Alt+
+補助キー Ctrl+Shift+Alt+
+보조 키 Ctrl+Shift+Alt+
+Tecla auxiliar Ctrl+Shift+Alt+
+Touche auxiliaire Ctrl+Shift+Alt+
+Hilfstaste Ctrl+Shift+Alt+
+Tecla auxiliar Ctrl+Shift+Alt+
+
+界面
+介面
+Interface
+表示
+화면
+Interfaz
+Interface
+Oberfläche
+Interface
+
+语言
+語言
+Language
+言語
+언어
+Idioma
+Langue
+Sprache
+Idioma
+
+外观
+外觀
+Theme
+テーマ
+테마
+Tema
+Thème
+Design
+Tema
+
+跟随系统（{0}）
+跟隨系統（{0}）
+System ({0})
+システムに合わせる（{0}）
+시스템 설정 ({0})
+Sistema ({0})
+Système ({0})
+System ({0})
+Sistema ({0})
+
+跟随系统
+跟隨系統
+Follow system
+システムに合わせる
+시스템 설정
+Según el sistema
+Selon le système
+Wie im System
+Seguir o sistema
+
+深色
+深色
+Dark
+ダーク
+어둡게
+Oscuro
+Sombre
+Dunkel
+Escuro
+
+浅色
+淺色
+Light
+ライト
+밝게
+Claro
+Clair
+Hell
+Claro
+
+像面板一样贴在 CSP 窗口里，跟着它移动和最小化，点击时不影响 CSP 的快捷键
+像面板一樣貼在 CSP 視窗裡，跟著它移動和最小化，點擊時不影響 CSP 的快速鍵
+Sits inside the CSP window like a panel, moves and minimizes with it, and never blocks CSP's shortcuts
+パネルのように CSP のウィンドウ内に表示され、移動や最小化にも追従します。クリックしても CSP のショートカットはそのまま使えます
+패널처럼 CSP 창 안에 붙어 함께 이동하고 최소화됩니다. 클릭해도 CSP 단축키를 그대로 쓸 수 있습니다
+Se coloca en la ventana de CSP como un panel, se mueve y se minimiza con ella y no bloquea los atajos de CSP
+Se place dans la fenêtre de CSP comme un panneau, la suit quand elle bouge ou se réduit et laisse libres les raccourcis de CSP
+Sitzt wie ein Bedienfeld im CSP-Fenster, bewegt und minimiert sich mit ihm und lässt die Tastenkürzel von CSP frei
+Fica na janela do CSP como um painel, move e minimiza junto com ela e não bloqueia os atalhos do CSP
+
+简化界面
+簡化介面
+Simple view
+シンプル表示
+간단히 보기
+Vista simple
+Vue simple
+Einfache Ansicht
+Vista simples
+
+隐藏数值和 HEX
+隱藏數值和 HEX
+Hides the numbers and HEX
+数値と HEX を隠します
+숫자와 HEX를 숨깁니다
+Oculta los números y el HEX
+Masque les valeurs et le HEX
+Blendet Zahlenwerte und HEX aus
+Oculta os números e o HEX
+
+仅显示滑动条
+僅顯示滑桿
+Sliders only
+スライダーのみ表示
+슬라이더만 표시
+Solo deslizadores
+Curseurs uniquement
+Nur Schieberegler
+Só controles deslizantes
+
+纵向排列
+直向排列
+Stack vertically
+縦に並べる
+세로로 배열
+Disposición vertical
+Disposition verticale
+Untereinander anordnen
+Disposição vertical
+
+色轮
+色輪
+Color wheel
+カラーサークル
+색상환
+Círculo cromático
+Cercle chromatique
+Farbkreis
+Círculo cromático
+
+色轮跟随当前颜色
+色輪跟隨目前顏色
+Wheel follows the current color
+サークルを現在の色に合わせる
+색상환을 현재 색에 맞춤
+El círculo sigue el color actual
+Le cercle suit la couleur actuelle
+Farbkreis folgt der aktuellen Farbe
+O círculo acompanha a cor atual
+
+色板与配色
+色板與配色
+Palette and harmony
+パレットと配色
+팔레트와 배색
+Paleta y armonía
+Palette et harmonie
+Palette und Harmonie
+Paleta e harmonia
+
+方形窗口
+方形視窗
+Square window
+正方形のウィンドウ
+정사각형 창
+Ventana cuadrada
+Fenêtre carrée
+Quadratisches Fenster
+Janela quadrada
+
+自动贴边隐藏
+自動貼邊隱藏
+Hide at the screen edge
+画面の端で自動的に隠す
+화면 가장자리에 숨기기
+Ocultar en el borde de la pantalla
+Masquer au bord de l'écran
+Am Bildschirmrand ausblenden
+Ocultar na borda da tela
+
+窗口靠在屏幕边缘时，鼠标离开就收起
+視窗靠在螢幕邊緣時，滑鼠離開就收起
+When the window touches a screen edge, it slides away as the mouse leaves
+画面の端に置くと、マウスが離れたときに隠れます
+창을 화면 가장자리에 두면 마우스가 벗어날 때 숨겨집니다
+Si la ventana toca un borde de la pantalla, se oculta cuando el ratón se aleja
+Au bord de l'écran, la fenêtre se masque dès que la souris s'éloigne
+Liegt das Fenster am Bildschirmrand, verschwindet es, sobald die Maus es verlässt
+Encostada na borda da tela, a janela se recolhe quando o mouse sai
+
+快捷栏
+快捷列
+Quick bar
+クイックバー
+퀵 바
+Barra rápida
+Barre rapide
+Schnellleiste
+Barra rápida
+
+按下 {0}，快捷栏就会在鼠标位置弹出，放什么功能由你决定。
+按下 {0}，快捷列就會在滑鼠位置彈出，放什麼功能由你決定。
+Press {0} to open the quick bar at the mouse. You decide what goes in it.
+{0} を押すと、クイックバーがマウスの位置に開きます。中身は自由に選べます。
+{0} 키를 누르면 마우스 위치에 퀵 바가 열립니다. 넣을 기능은 직접 고를 수 있습니다.
+Pulsa {0} para abrir la barra rápida junto al ratón. Tú decides qué contiene.
+Appuyez sur {0} pour ouvrir la barre rapide sous la souris. Vous choisissez son contenu.
+{0} öffnet die Schnellleiste am Mauszeiger. Den Inhalt bestimmst du selbst.
+Pressione {0} para abrir a barra rápida junto ao mouse. Você escolhe o que ela contém.
+
+从 Halo 菜单里可以打开快捷栏，放什么功能由你决定。
+從 Halo 選單裡可以打開快捷列，放什麼功能由你決定。
+Open the quick bar from the Halo menu. You decide what goes in it.
+クイックバーは Halo メニューから開けます。中身は自由に選べます。
+퀵 바는 Halo 메뉴에서 열 수 있습니다. 넣을 기능은 직접 고를 수 있습니다.
+Abre la barra rápida desde el menú de Halo. Tú decides qué contiene.
+Ouvrez la barre rapide depuis le menu Halo. Vous choisissez son contenu.
+Die Schnellleiste öffnest du über das Halo-Menü. Den Inhalt bestimmst du selbst.
+Abra a barra rápida pelo menu do Halo. Você escolhe o que ela contém.
+
+自定义快捷栏…
+自訂快捷列…
+Customize quick bar…
+クイックバーを編集…
+퀵 바 편집…
+Personalizar barra rápida…
+Personnaliser la barre rapide…
+Schnellleiste anpassen…
+Personalizar barra rápida…
+
+其他
+其他
+Other
+その他
+기타
+Otros
+Autres
+Sonstiges
+Outros
+
+全局快捷键
+全域快速鍵
+Global shortcuts
+グローバルショートカット
+전역 단축키
+Atajos globales
+Raccourcis globaux
+Globale Tastenkürzel
+Atalhos globais
+
+Ctrl+Alt+Shift+A/D/S/W/Q/E，在绘画软件里也能调整颜色
+Ctrl+Alt+Shift+A/D/S/W/Q/E，在繪畫軟體裡也能調整顏色
+Ctrl+Alt+Shift+A/D/S/W/Q/E adjusts the color even while you are in the painting app
+Ctrl+Alt+Shift+A/D/S/W/Q/E で、ペイントソフトの使用中でも色を調整できます
+Ctrl+Alt+Shift+A/D/S/W/Q/E로 그림 프로그램에서도 색을 조절할 수 있습니다
+Ctrl+Alt+Shift+A/D/S/W/Q/E ajusta el color también desde el programa de dibujo
+Ctrl+Alt+Shift+A/D/S/W/Q/E règle la couleur même depuis le logiciel de dessin
+Ctrl+Alt+Shift+A/D/S/W/Q/E ändert die Farbe auch im Malprogramm
+Ctrl+Alt+Shift+A/D/S/W/Q/E ajusta a cor mesmo dentro do programa de pintura
+
+黑白滤镜、显示 / 隐藏快捷键、自动隐藏都在左上角的 Halo 菜单里。在任务栏右下角的图标上点右键，也能打开同一份菜单。
+黑白濾鏡、顯示 / 隱藏快速鍵、自動隱藏都在左上角的 Halo 選單裡。在工作列右下角的圖示上按右鍵，也能打開同一份選單。
+The grayscale filter, the show / hide shortcut and auto-hide are in the Halo menu at the top left. Right-clicking the icon in the taskbar corner opens the same menu.
+白黒フィルター、表示／非表示のショートカット、自動的に隠す機能は、左上の Halo メニューにあります。タスクバー右下のアイコンを右クリックしても同じメニューが開きます。
+흑백 필터, 표시/숨기기 단축키, 자동 숨기기는 왼쪽 위 Halo 메뉴에 있습니다. 작업 표시줄 오른쪽 아래 아이콘을 마우스 오른쪽 버튼으로 눌러도 같은 메뉴가 열립니다.
+El filtro en grises, el atajo para mostrar u ocultar y la ocultación automática están en el menú de Halo, arriba a la izquierda. Al hacer clic derecho en el icono de la barra de tareas se abre el mismo menú.
+Le filtre en niveaux de gris, le raccourci afficher / masquer et le masquage automatique sont dans le menu Halo, en haut à gauche. Un clic droit sur l'icône de la barre des tâches ouvre le même menu.
+Graustufenfilter, Tastenkürzel zum Ein- und Ausblenden und automatisches Ausblenden stehen oben links im Halo-Menü. Ein Rechtsklick auf das Symbol unten rechts in der Taskleiste öffnet dasselbe Menü.
+O filtro em tons de cinza, o atalho para mostrar ou ocultar e a ocultação automática ficam no menu do Halo, no canto superior esquerdo. Clicar com o botão direito no ícone da barra de tarefas abre o mesmo menu.
+
+快捷键
+快速鍵
+Shortcuts
+ショートカット
+단축키
+Atajos
+Raccourcis
+Tastenkürzel
+Atalhos
+
+关于
+關於
+About
+情報
+정보
+Acerca de
+À propos
+Über Halo
+Sobre
+
+Halo {0}，仿写自 @秫稻_ 的 Kroma 1.0.2.2。原版的取色方式来自 Eero Lehtinen 的 Oklch Color Picker（MIT）。
+Halo {0}，仿寫自 @秫稻_ 的 Kroma 1.0.2.2。原版的取色方式來自 Eero Lehtinen 的 Oklch Color Picker（MIT）。
+Halo {0}, a rewrite inspired by Kroma 1.0.2.2 by @秫稻_. The original's way of picking colors comes from the Oklch Color Picker by Eero Lehtinen (MIT).
+Halo {0}。@秫稻_ 氏の Kroma 1.0.2.2 を参考に新しく作り直したものです。元の色の選び方は Eero Lehtinen 氏の Oklch Color Picker（MIT）によるものです。
+Halo {0}. @秫稻_ 님의 Kroma 1.0.2.2를 참고해 새로 만들었습니다. 원작의 색 선택 방식은 Eero Lehtinen의 Oklch Color Picker(MIT)에서 왔습니다.
+Halo {0}, una reescritura inspirada en Kroma 1.0.2.2 de @秫稻_. La forma de elegir colores del original procede de Oklch Color Picker, de Eero Lehtinen (MIT).
+Halo {0}, une réécriture inspirée de Kroma 1.0.2.2 de @秫稻_. La façon de choisir les couleurs de l'original vient d'Oklch Color Picker d'Eero Lehtinen (MIT).
+Halo {0}, neu geschrieben nach dem Vorbild von Kroma 1.0.2.2 von @秫稻_. Die Farbauswahl des Originals stammt aus dem Oklch Color Picker von Eero Lehtinen (MIT).
+Halo {0}, uma reescrita inspirada no Kroma 1.0.2.2 de @秫稻_. A forma de escolher cores do original vem do Oklch Color Picker, de Eero Lehtinen (MIT).
+
+色板（GPL、ACO、HEX 列表）
+色板（GPL、ACO、HEX 清單）
+Palettes (GPL, ACO, HEX list)
+パレット（GPL、ACO、HEX リスト）
+팔레트 (GPL, ACO, HEX 목록)
+Paletas (GPL, ACO, lista HEX)
+Palettes (GPL, ACO, liste HEX)
+Paletten (GPL, ACO, HEX-Liste)
+Paletas (GPL, ACO, lista HEX)
+
+已导入 {0} 个颜色
+已匯入 {0} 個顏色
+Imported {0} colors
+{0} 色を読み込みました
+색 {0}개를 가져왔습니다
+{0} colores importados
+{0} couleurs importées
+{0} Farben importiert
+{0} cores importadas
+
+导入失败：{0}
+匯入失敗：{0}
+Import failed: {0}
+読み込めませんでした：{0}
+가져오지 못했습니다: {0}
+No se pudo importar: {0}
+Échec de l'import : {0}
+Import fehlgeschlagen: {0}
+Falha ao importar: {0}
+
+GIMP / Krita 色板
+GIMP / Krita 色板
+GIMP / Krita palette
+GIMP / Krita パレット
+GIMP / Krita 팔레트
+Paleta de GIMP / Krita
+Palette GIMP / Krita
+GIMP- / Krita-Palette
+Paleta do GIMP / Krita
+
+Photoshop 色板
+Photoshop 色板
+Photoshop swatches
+Photoshop スウォッチ
+Photoshop 색상 견본
+Muestras de Photoshop
+Nuancier Photoshop
+Photoshop-Farbfelder
+Amostras do Photoshop
+
+HEX 列表
+HEX 清單
+HEX list
+HEX リスト
+HEX 목록
+Lista HEX
+Liste HEX
+HEX-Liste
+Lista HEX
+
+已导出到 {0}
+已匯出到 {0}
+Exported to {0}
+{0} に書き出しました
+{0}에 내보냈습니다
+Exportado a {0}
+Exporté vers {0}
+Exportiert nach {0}
+Exportado para {0}
+
+导出失败：{0}
+匯出失敗：{0}
+Export failed: {0}
+書き出せませんでした：{0}
+내보내지 못했습니다: {0}
+No se pudo exportar: {0}
+Échec de l'export : {0}
+Export fehlgeschlagen: {0}
+Falha ao exportar: {0}
+
+正在连接…
+正在連接…
+Connecting…
+接続しています…
+연결하는 중…
+Conectando…
+Connexion…
+Verbindung wird hergestellt…
+Conectando…
+
+把面板拉高一点就能涂抹
+把面板拉高一點就能塗抹
+Make the panel taller to paint here
+パネルを高くすると塗れます
+패널을 높이면 칠할 수 있습니다
+Haz el panel más alto para pintar
+Agrandissez le panneau pour peindre
+Zum Malen das Bedienfeld höher ziehen
+Aumente o painel para pintar
+
+清水笔：把颜色洗淡、晕开
+清水筆：把顏色洗淡、暈開
+Clean water: lightens and spreads the color
+水筆：色を薄めてにじませる
+물붓: 색을 옅게 하고 번지게 합니다
+Agua limpia: aclara y difumina el color
+Eau claire : éclaircit et diffuse la couleur
+Klares Wasser: hellt auf und lässt Farbe verlaufen
+Água limpa: clareia e espalha a cor
+
+调色刀：把颜料搅匀
+調色刀：把顏料攪勻
+Palette knife: mixes the paint
+パレットナイフ：絵の具を練り混ぜる
+팔레트 나이프: 물감을 고루 섞습니다
+Espátula: mezcla la pintura
+Couteau à palette : mélange la peinture
+Palettmesser: vermischt die Farbe
+Espátula: mistura a tinta
+
+画笔：放上选中的颜料
+畫筆：放上選中的顏料
+Brush: applies the selected paint
+筆：選んだ絵の具をのせる
+붓: 고른 물감을 칠합니다
+Pincel: aplica la pintura elegida
+Pinceau : applique la peinture choisie
+Pinsel: trägt die gewählte Farbe auf
+Pincel: aplica a tinta escolhida
+
+吸取颜色，也可以直接点右键
+吸取顏色，也可以直接按右鍵
+Pick a color. Right-clicking works too
+色を吸い取る。右クリックでもできます
+색 추출. 마우스 오른쪽 버튼으로도 됩니다
+Tomar un color. También con clic derecho
+Prélever une couleur. Le clic droit marche aussi
+Farbe aufnehmen. Geht auch mit Rechtsklick
+Capturar uma cor. O botão direito também funciona
+
+笔刷大小，也可以在下面滚动滚轮
+筆刷大小，也可以在下面滾動滾輪
+Brush size. You can also scroll over the paint area
+ブラシサイズ。塗る場所でホイールを回しても変えられます
+붓 크기. 아래 칠하는 곳에서 휠을 돌려도 됩니다
+Tamaño del pincel. También con la rueda sobre la zona de pintura
+Taille du pinceau. Aussi avec la molette sur la zone de peinture
+Pinselgröße. Geht auch mit dem Mausrad über der Malfläche
+Tamanho do pincel. Também com a roda do mouse sobre a área de pintura
+
+水量：越多越淡，晕得越开
+水量：越多越淡，暈得越開
+Water: more makes it lighter and spreads further
+水の量：多いほど薄く、大きくにじむ
+물의 양: 많을수록 옅고 넓게 번집니다
+Agua: cuanta más, más claro y difuminado
+Eau : plus il y en a, plus c'est clair et diffus
+Wasser: je mehr, desto heller und weiter verlaufend
+Água: quanto mais, mais claro e espalhado
+
+撤销上一笔
+復原上一筆
+Undo the last stroke
+直前のひと塗りを元に戻す
+마지막 붓질 취소
+Deshacer el último trazo
+Annuler le dernier trait
+Letzten Strich rückgängig machen
+Desfazer a última pincelada
+
+立即吹干
+立即吹乾
+Dry now
+すぐに乾かす
+바로 말리기
+Secar ahora
+Sécher maintenant
+Sofort trocknen
+Secar agora
+
+清空，可以撤销
+清空，可以復原
+Clear (can be undone)
+すべて消す（元に戻せます）
+모두 지우기 (취소 가능)
+Borrar todo (se puede deshacer)
+Tout effacer (annulable)
+Alles löschen (rückgängig möglich)
+Limpar tudo (dá para desfazer)
+
+选一支颜料，在纸上晕染\n右键吸取颜色
+選一支顏料，在紙上暈染\n右鍵吸取顏色
+Pick a paint and wash it over the paper\nRight-click to pick up a color
+絵の具を選んで紙に塗る\n右クリックで色を吸い取る
+물감을 골라 종이에 칠하세요\n오른쪽 클릭으로 색 추출
+Elige una pintura y extiéndela en el papel\nClic derecho para tomar un color
+Choisissez une peinture et étalez-la sur le papier\nClic droit pour prélever une couleur
+Farbe wählen und auf das Papier malen\nRechtsklick nimmt eine Farbe auf
+Escolha uma tinta e espalhe no papel\nBotão direito para capturar uma cor
+
+选几支颜料，在这里涂抹混合\n右键吸取颜色
+選幾支顏料，在這裡塗抹混合\n右鍵吸取顏色
+Pick some paints and mix them here\nRight-click to pick up a color
+絵の具を選んで、ここで混ぜる\n右クリックで色を吸い取る
+물감을 골라 여기서 섞으세요\n오른쪽 클릭으로 색 추출
+Elige pinturas y mézclalas aquí\nClic derecho para tomar un color
+Choisissez des peintures et mélangez-les ici\nClic droit pour prélever une couleur
+Farben wählen und hier mischen\nRechtsklick nimmt eine Farbe auf
+Escolha tintas e misture aqui\nBotão direito para capturar uma cor
+
+按下 {0}
+按下 {0}
+Press {0}
+{0} を押す
+{0} 누르기
+Pulsar {0}
+Appuyer sur {0}
+{0} drücken
+Pressionar {0}
+
+无法保存快捷栏：{0}
+無法儲存快捷列：{0}
+Can't save the quick bar: {0}
+クイックバーを保存できません：{0}
+퀵 바를 저장할 수 없습니다: {0}
+No se puede guardar la barra rápida: {0}
+Impossible d'enregistrer la barre rapide : {0}
+Schnellleiste kann nicht gespeichert werden: {0}
+Não foi possível salvar a barra rápida: {0}
+
+完成
+完成
+Done
+完了
+완료
+Listo
+Terminé
+Fertig
+Concluir
+
+同时按下 {0} 和 {1}，快捷栏就会出现在鼠标位置。再按一次、按 Esc 或把鼠标移开就会关闭。
+同時按下 {0} 和 {1}，快捷列就會出現在滑鼠位置。再按一次、按 Esc 或把滑鼠移開就會關閉。
+Press {0} and {1} together to open the quick bar at the mouse. Press them again, press Esc or move the mouse away to close it.
+{0} と {1} を同時に押すと、クイックバーがマウスの位置に開きます。もう一度押すか、Esc を押すか、マウスを離すと閉じます。
+{0} 키와 {1} 키를 함께 누르면 마우스 위치에 퀵 바가 열립니다. 다시 누르거나 Esc 키를 누르거나 마우스를 멀리 옮기면 닫힙니다.
+Pulsa {0} y {1} a la vez para abrir la barra rápida junto al ratón. Se cierra al repetirlo, con Esc o al alejar el ratón.
+Appuyez sur {0} et {1} en même temps pour ouvrir la barre rapide sous la souris. Elle se ferme si vous recommencez, avec Échap ou en éloignant la souris.
+{0} und {1} zusammen drücken, um die Schnellleiste am Mauszeiger zu öffnen. Nochmals drücken, Esc oder die Maus wegbewegen schließt sie.
+Pressione {0} e {1} juntos para abrir a barra rápida junto ao mouse. Ela fecha ao repetir, com Esc ou ao afastar o mouse.
+
+按下快捷键，快捷栏就会出现在鼠标位置。再按一次、按 Esc 或把鼠标移开就会关闭。
+按下快速鍵，快捷列就會出現在滑鼠位置。再按一次、按 Esc 或把滑鼠移開就會關閉。
+Press the shortcut to open the quick bar at the mouse. Press it again, press Esc or move the mouse away to close it.
+ショートカットを押すと、クイックバーがマウスの位置に開きます。もう一度押すか、Esc を押すか、マウスを離すと閉じます。
+단축키를 누르면 마우스 위치에 퀵 바가 열립니다. 다시 누르거나 Esc 키를 누르거나 마우스를 멀리 옮기면 닫힙니다.
+Pulsa el atajo para abrir la barra rápida junto al ratón. Se cierra al repetirlo, con Esc o al alejar el ratón.
+Le raccourci ouvre la barre rapide sous la souris. Elle se ferme si vous recommencez, avec Échap ou en éloignant la souris.
+Das Tastenkürzel öffnet die Schnellleiste am Mauszeiger. Nochmals drücken, Esc oder die Maus wegbewegen schließt sie.
+Pressione o atalho para abrir a barra rápida junto ao mouse. Ela fecha ao repetir, com Esc ou ao afastar o mouse.
+
+还没有设置快捷键。也可以从左上角的 Halo 菜单里打开。
+還沒有設定快速鍵。也可以從左上角的 Halo 選單裡打開。
+No shortcut set yet. You can also open it from the Halo menu at the top left.
+ショートカットはまだ設定されていません。左上の Halo メニューからも開けます。
+아직 단축키가 없습니다. 왼쪽 위 Halo 메뉴에서도 열 수 있습니다.
+Aún no hay atajo. También puedes abrirla desde el menú de Halo, arriba a la izquierda.
+Aucun raccourci pour l'instant. Vous pouvez aussi l'ouvrir depuis le menu Halo, en haut à gauche.
+Noch kein Tastenkürzel festgelegt. Sie lässt sich auch oben links über das Halo-Menü öffnen.
+Ainda não há atalho. Você também pode abri-la pelo menu do Halo, no canto superior esquerdo.
+
+修改
+修改
+Change
+変更
+변경
+Cambiar
+Modifier
+Ändern
+Alterar
+
+在所有程序里都能呼出
+在所有程式裡都能呼出
+Works in every program
+すべてのアプリで使う
+모든 프로그램에서 사용
+Funciona en todos los programas
+Dans tous les programmes
+In allen Programmen verfügbar
+Funciona em todos os programas
+
+平时只在绘画软件和 Halo 里有效，不影响在别处打字
+平時只在繪畫軟體和 Halo 裡有效，不影響在別處打字
+Normally it only works in painting apps and Halo, so it never gets in the way of typing elsewhere
+通常はペイントソフトと Halo でのみ有効なので、他のアプリでの文字入力には影響しません
+평소에는 그림 프로그램과 Halo에서만 작동하므로 다른 곳에서 글자를 입력할 때 방해되지 않습니다
+Normalmente solo funciona en programas de dibujo y en Halo, para no molestar al escribir en otros sitios
+Normalement actif seulement dans les logiciels de dessin et Halo, pour ne pas gêner la saisie ailleurs
+Normalerweise nur in Malprogrammen und Halo aktiv, damit das Tippen anderswo nicht gestört wird
+Normalmente só funciona em programas de pintura e no Halo, para não atrapalhar a digitação em outros lugares
+
+已放入
+已放入
+In the bar
+追加済み
+들어 있는 기능
+En la barra
+Dans la barre
+In der Leiste
+Na barra
+
+拖动可以排序，点击移除。
+拖曳可以排序，點擊移除。
+Drag to reorder, click to remove.
+ドラッグで並べ替え、クリックで外します。
+끌어서 순서를 바꾸고, 클릭하면 빠집니다.
+Arrastra para ordenar, haz clic para quitar.
+Glissez pour réordonner, cliquez pour retirer.
+Zum Sortieren ziehen, zum Entfernen klicken.
+Arraste para reordenar, clique para remover.
+
+恢复默认
+恢復預設
+Reset to default
+初期設定に戻す
+기본값으로 되돌리기
+Restablecer
+Rétablir par défaut
+Zurücksetzen
+Restaurar padrão
+
+自己的按键
+自己的按鍵
+Your own keys
+自分で決めるキー
+직접 만드는 버튼
+Tus propias teclas
+Vos propres touches
+Eigene Tasten
+Suas próprias teclas
+
+做成按钮，点一下就替你按下绘画软件里的快捷键，例如撤销、画笔、水平翻转。
+做成按鈕，點一下就替你按下繪畫軟體裡的快速鍵，例如復原、畫筆、左右反轉。
+Make a button that presses a shortcut in your painting app for you, such as undo, brush or flip horizontal.
+ペイントソフトのショートカットを代わりに押すボタンを作れます。取り消し、ブラシ、左右反転などに便利です。
+그림 프로그램의 단축키를 대신 눌러 주는 버튼을 만듭니다. 실행 취소, 브러시, 좌우 반전 등에 쓰세요.
+Crea un botón que pulsa por ti un atajo del programa de dibujo, como deshacer, pincel o voltear horizontalmente.
+Créez un bouton qui tape pour vous un raccourci du logiciel de dessin : annuler, pinceau, symétrie horizontale…
+Lege einen Knopf an, der ein Tastenkürzel im Malprogramm für dich drückt, etwa Rückgängig, Pinsel oder horizontal spiegeln.
+Crie um botão que pressiona por você um atalho do programa de pintura, como desfazer, pincel ou virar horizontalmente.
+
+录制按键…
+錄製按鍵…
+Record keys…
+キーを登録…
+키 입력…
+Grabar teclas…
+Saisir les touches…
+Tasten aufnehmen…
+Gravar teclas…
+
+添加
+添加
+Add
+追加
+추가
+Añadir
+Ajouter
+Hinzufügen
+Adicionar
+
+名称
+名稱
+Name
+名前
+이름
+Nombre
+Nom
+Name
+Nome
+
+点击后按下想用的键
+點擊後按下想用的鍵
+Click, then press the keys you want
+クリックしてから使いたいキーを押します
+클릭한 뒤 원하는 키를 누르세요
+Haz clic y pulsa las teclas que quieras
+Cliquez, puis appuyez sur les touches voulues
+Klicken und dann die gewünschten Tasten drücken
+Clique e pressione as teclas desejadas
+
+可以添加
+可以添加
+Available
+追加できる機能
+추가할 수 있는 기능
+Disponibles
+Disponibles
+Verfügbar
+Disponíveis
+
+还没有内容，从下面点选添加。
+還沒有內容，從下面點選添加。
+Nothing here yet. Click items below to add them.
+まだ何もありません。下から選んで追加してください。
+아직 비어 있습니다. 아래에서 눌러 추가하세요.
+Aún está vacía. Añade elementos de abajo con un clic.
+Encore vide. Cliquez sur les éléments ci-dessous pour les ajouter.
+Noch leer. Unten anklicken, um etwas hinzuzufügen.
+Ainda vazia. Clique nos itens abaixo para adicionar.
+
+未设置
+未設定
+Not set
+未設定
+설정 안 됨
+Sin definir
+Non défini
+Nicht festgelegt
+Não definido
+
+互补
+互補
+Complement
+補色
+보색
+Opuesto
+Opposée
+Komplement
+Oposta
+
+分裂互补
+分裂互補
+Split
+分裂補色
+분할 보색
+Dividido
+Divisée
+Geteilt
+Dividida
+
+类似
+類似
+Analogous
+類似色
+유사색
+Análogos
+Analogue
+Analog
+Análogas
+
+三角
+三角
+Triad
+三角配色
+삼각
+Tríada
+Triade
+Triade
+Tríade
+
+四角
+四角
+Tetrad
+四角配色
+사각
+Tétrada
+Tétrade
+Tetrade
+Tétrade
+
+钛白
+鈦白
+Titanium white
+チタニウムホワイト
+티타늄 화이트
+Blanco de titanio
+Blanc de titane
+Titanweiß
+Branco de titânio
+
+柠檬黄
+檸檬黃
+Lemon yellow
+レモンイエロー
+레몬 옐로
+Amarillo limón
+Jaune citron
+Zitronengelb
+Amarelo limão
+
+镉黄
+鎘黃
+Cadmium yellow
+カドミウムイエロー
+카드뮴 옐로
+Amarillo de cadmio
+Jaune de cadmium
+Kadmiumgelb
+Amarelo de cádmio
+
+土黄
+土黃
+Yellow ochre
+イエローオーカー
+옐로 오커
+Ocre amarillo
+Ocre jaune
+Lichter Ocker
+Ocre amarelo
+
+镉红
+鎘紅
+Cadmium red
+カドミウムレッド
+카드뮴 레드
+Rojo de cadmio
+Rouge de cadmium
+Kadmiumrot
+Vermelho de cádmio
+
+茜红
+茜紅
+Alizarin crimson
+アリザリンクリムソン
+알리자린 크림슨
+Carmín de alizarina
+Cramoisi d'alizarine
+Alizarin-Krapplack
+Carmim de alizarina
+
+熟赭
+熟赭
+Burnt sienna
+バーントシェンナ
+번트 시에나
+Siena tostada
+Terre de Sienne brûlée
+Siena gebrannt
+Siena queimada
+
+熟褐
+熟褐
+Burnt umber
+バーントアンバー
+번트 엄버
+Sombra tostada
+Terre d'ombre brûlée
+Umbra gebrannt
+Sombra queimada
+
+群青
+群青
+Ultramarine
+ウルトラマリン
+울트라마린
+Azul ultramar
+Bleu outremer
+Ultramarinblau
+Azul ultramar
+
+酞菁蓝
+酞菁藍
+Phthalo blue
+フタロブルー
+프탈로 블루
+Azul ftalo
+Bleu phtalo
+Phthaloblau
+Azul ftalo
+
+翠绿
+翠綠
+Viridian
+ビリジアン
+비리디언
+Verde viridian
+Vert viridien
+Viridiangrün
+Verde viridian
+
+象牙黑
+象牙黑
+Ivory black
+アイボリーブラック
+아이보리 블랙
+Negro marfil
+Noir d'ivoire
+Elfenbeinschwarz
+Preto marfim
+
+颜色区
+顏色區
+Color areas
+色のエリア
+색 영역
+Zonas de color
+Zones de couleur
+Farbbereiche
+Áreas de cor
+
+调整颜色
+調整顏色
+Adjust color
+色を調整
+색 조절
+Ajustar color
+Régler la couleur
+Farbe anpassen
+Ajustar cor
+
+打开面板
+打開面板
+Open a panel
+パネルを開く
+패널 열기
+Abrir un panel
+Ouvrir un panneau
+Bedienfeld öffnen
+Abrir um painel
+
+工具
+工具
+Tools
+ツール
+도구
+Herramientas
+Outils
+Werkzeuge
+Ferramentas
+
+界面开关
+介面開關
+Interface options
+表示の切り替え
+화면 설정
+Opciones de interfaz
+Options d'interface
+Ansicht umschalten
+Opções de interface
+
+取色面板
+取色面板
+Color picker
+カラーピッカー
+색 선택 패널
+Selector de color
+Sélecteur de couleur
+Farbwähler
+Seletor de cor
+
+取色面板，直接拖动选择颜色
+取色面板，直接拖曳選擇顏色
+Color picker: drag to choose a color
+カラーピッカー。ドラッグして色を選ぶ
+색 선택 패널. 끌어서 색을 고릅니다
+Selector de color: arrastra para elegir
+Sélecteur de couleur : glissez pour choisir
+Farbwähler: zum Auswählen ziehen
+Seletor de cor: arraste para escolher
+
+最近颜色
+最近顏色
+Recent colors
+最近の色
+최근 색
+Colores recientes
+Couleurs récentes
+Letzte Farben
+Cores recentes
+
+最近用过的颜色
+最近用過的顏色
+Colors you used recently
+最近使った色
+최근에 쓴 색
+Colores usados recientemente
+Couleurs utilisées récemment
+Zuletzt verwendete Farben
+Cores usadas recentemente
+
+当前色板
+目前色板
+Current palette
+現在のパレット
+현재 팔레트
+Paleta actual
+Palette actuelle
+Aktuelle Palette
+Paleta atual
+
+当前色板里的颜色
+目前色板裡的顏色
+Colors in the current palette
+現在のパレットの色
+현재 팔레트의 색
+Colores de la paleta actual
+Couleurs de la palette actuelle
+Farben der aktuellen Palette
+Cores da paleta atual
+
+配色方案
+配色方案
+Color harmony
+配色プラン
+배색 조합
+Armonía de color
+Harmonie des couleurs
+Farbharmonie
+Harmonia de cores
+
+互补、类似、三角、四角等配色
+互補、類似、三角、四角等配色
+Complementary, analogous, triadic, tetradic and more
+補色、類似色、三角、四角などの配色
+보색, 유사색, 삼각, 사각 등의 배색
+Opuestos, análogos, tríada, tétrada y más
+Opposée, analogue, triade, tétrade, etc.
+Komplement, Analog, Triade, Tetrade und mehr
+Oposta, análogas, tríade, tétrade e mais
+
+明暗阶梯
+明暗階梯
+Shades
+明暗ステップ
+명암 단계
+Escala de tonos
+Échelle de nuances
+Helligkeitsstufen
+Escala de tons
+
+同一色相由暗到亮
+同一色相由暗到亮
+One hue from dark to light
+同じ色相を暗い順に
+같은 색상을 어두운 색부터 밝은 색까지
+Un mismo matiz de oscuro a claro
+Une même teinte, du sombre au clair
+Ein Farbton von dunkel bis hell
+Um mesmo matiz do escuro ao claro
+
+油彩过渡
+油彩過渡
+Oil blend
+油彩の混色
+유화 혼색
+Mezcla al óleo
+Mélange à l'huile
+Ölmischung
+Mistura a óleo
+
+上一个颜色到当前颜色，按油彩混合
+上一個顏色到目前顏色，按油彩混合
+From the previous to the current color, mixed like oil paint
+前の色から現在の色まで、油絵の具のように混ぜたもの
+이전 색에서 현재 색까지 유화 물감처럼 섞은 색
+Del color anterior al actual, mezclados como óleo
+De la couleur précédente à l'actuelle, mélangées comme à l'huile
+Von der vorherigen zur aktuellen Farbe, gemischt wie Ölfarbe
+Da cor anterior à atual, misturadas como tinta a óleo
+
+换回上一个颜色
+換回上一個顏色
+Go back to the previous color
+前の色に戻す
+이전 색으로 되돌리기
+Volver al color anterior
+Revenir à la couleur précédente
+Zur vorherigen Farbe zurück
+Voltar à cor anterior
+
+互补色
+互補色
+Complementary color
+補色
+보색
+Color opuesto
+Couleur opposée
+Komplementärfarbe
+Cor oposta
+
+换成互补色
+換成互補色
+Use the complementary color
+補色に変える
+보색으로 바꾸기
+Cambiar al color opuesto
+Passer à la couleur opposée
+Zur Komplementärfarbe wechseln
+Mudar para a cor oposta
+
+变亮
+變亮
+Lighter
+明るく
+밝게
+Más claro
+Plus clair
+Heller
+Mais claro
+
+提高亮度
+提高亮度
+Raise lightness
+明度を上げる
+명도 높이기
+Subir la luminosidad
+Augmenter la luminosité
+Helligkeit erhöhen
+Aumentar a luminosidade
+
+变暗
+變暗
+Darker
+暗く
+어둡게
+Más oscuro
+Plus sombre
+Dunkler
+Mais escuro
+
+降低亮度
+降低亮度
+Lower lightness
+明度を下げる
+명도 낮추기
+Bajar la luminosidad
+Baisser la luminosité
+Helligkeit verringern
+Reduzir a luminosidade
+
+更鲜艳
+更鮮豔
+More vivid
+鮮やかに
+선명하게
+Más vivo
+Plus vif
+Kräftiger
+Mais vivo
+
+提高彩度
+提高彩度
+Raise chroma
+彩度を上げる
+채도 높이기
+Subir el croma
+Augmenter le chroma
+Chroma erhöhen
+Aumentar o croma
+
+更灰
+更灰
+Grayer
+くすませる
+탁하게
+Más gris
+Plus gris
+Grauer
+Mais cinza
+
+降低彩度
+降低彩度
+Lower chroma
+彩度を下げる
+채도 낮추기
+Bajar el croma
+Baisser le chroma
+Chroma verringern
+Reduzir o croma
+
+色相 −
+色相 −
+Hue −
+色相 −
+색상 −
+Matiz −
+Teinte −
+Farbton −
+Matiz −
+
+色相往回转
+色相往回轉
+Turn the hue backward
+色相を逆方向に回す
+색상을 뒤로 돌리기
+Girar el matiz hacia atrás
+Tourner la teinte en arrière
+Farbton zurückdrehen
+Girar o matiz para trás
+
+色相 +
+色相 +
+Hue +
+色相 +
+색상 +
+Matiz +
+Teinte +
+Farbton +
+Matiz +
+
+色相往前转
+色相往前轉
+Turn the hue forward
+色相を順方向に回す
+색상을 앞으로 돌리기
+Girar el matiz hacia delante
+Tourner la teinte en avant
+Farbton vordrehen
+Girar o matiz para a frente
+
+存入色板
+存入色板
+Save to palette
+パレットに保存
+팔레트에 저장
+Guardar en la paleta
+Ajouter à la palette
+In Palette speichern
+Salvar na paleta
+
+把当前颜色存入色板
+把目前顏色存入色板
+Save the current color to the palette
+現在の色をパレットに保存
+현재 색을 팔레트에 저장
+Guardar el color actual en la paleta
+Ajouter la couleur actuelle à la palette
+Aktuelle Farbe in der Palette speichern
+Salvar a cor atual na paleta
+
+复制色值
+複製色值
+Copy HEX
+HEX をコピー
+HEX 복사
+Copiar HEX
+Copier le HEX
+HEX kopieren
+Copiar HEX
+
+复制当前颜色的 HEX 色值
+複製目前顏色的 HEX 色值
+Copy the HEX code of the current color
+現在の色の HEX コードをコピー
+현재 색의 HEX 값 복사
+Copiar el código HEX del color actual
+Copier le code HEX de la couleur actuelle
+HEX-Wert der aktuellen Farbe kopieren
+Copiar o código HEX da cor atual
+
+打开色板
+打開色板
+Open the palette
+パレットを開く
+팔레트 열기
+Abrir la paleta
+Ouvrir la palette
+Palette öffnen
+Abrir a paleta
+
+打开配色
+打開配色
+Open harmony
+配色を開く
+배색 열기
+Abrir la armonía
+Ouvrir l'harmonie
+Harmonie öffnen
+Abrir a harmonia
+
+打开明暗阶梯
+打開明暗階梯
+Open shades
+明暗ステップを開く
+명암 단계 열기
+Abrir los tonos
+Ouvrir les nuances
+Helligkeitsstufen öffnen
+Abrir os tons
+
+油彩混合
+油彩混合
+Oil mixing
+油彩の混色
+유화 혼색
+Mezcla de óleos
+Mélange à l'huile
+Ölfarben mischen
+Mistura de óleos
+
+打开油彩混合
+打開油彩混合
+Open oil mixing
+油彩の混色を開く
+유화 혼색 열기
+Abrir la mezcla de óleos
+Ouvrir le mélange à l'huile
+Ölfarben-Mischer öffnen
+Abrir a mistura de óleos
+
+水彩混合
+水彩混合
+Watercolor mixing
+水彩の混色
+수채 혼색
+Mezcla de acuarelas
+Mélange à l'aquarelle
+Aquarellfarben mischen
+Mistura de aquarelas
+
+打开水彩混合
+打開水彩混合
+Open watercolor mixing
+水彩の混色を開く
+수채 혼색 열기
+Abrir la mezcla de acuarelas
+Ouvrir le mélange à l'aquarelle
+Aquarell-Mischer öffnen
+Abrir a mistura de aquarelas
+
+导入色板
+匯入色板
+Import palette
+パレットを読み込む
+팔레트 가져오기
+Importar paleta
+Importer une palette
+Palette importieren
+Importar paleta
+
+导入色板文件
+匯入色板檔案
+Import a palette file
+パレットファイルを読み込む
+팔레트 파일 가져오기
+Importar un archivo de paleta
+Importer un fichier de palette
+Palettendatei importieren
+Importar um arquivo de paleta
+
+导出色板
+匯出色板
+Export palette
+パレットを書き出す
+팔레트 내보내기
+Exportar paleta
+Exporter la palette
+Palette exportieren
+Exportar paleta
+
+导出当前色板
+匯出目前色板
+Export the current palette
+現在のパレットを書き出す
+현재 팔레트 내보내기
+Exportar la paleta actual
+Exporter la palette actuelle
+Aktuelle Palette exportieren
+Exportar a paleta atual
+
+黑白滤镜
+黑白濾鏡
+Grayscale filter
+白黒フィルター
+흑백 필터
+Filtro en grises
+Filtre en niveaux de gris
+Graustufenfilter
+Filtro em tons de cinza
+
+开关黑白滤镜，检查明暗关系
+開關黑白濾鏡，檢查明暗關係
+Turn the grayscale filter on or off to check values
+白黒フィルターを切り替えて明暗を確認
+흑백 필터를 켜고 꺼서 명암을 확인
+Activar o desactivar el filtro en grises para revisar los valores
+Activer ou non le filtre gris pour vérifier les valeurs
+Graustufenfilter umschalten, um die Tonwerte zu prüfen
+Ligar ou desligar o filtro cinza para conferir os valores
+
+显示隐藏
+顯示隱藏
+Show / hide
+表示／非表示
+표시/숨기기
+Mostrar u ocultar
+Afficher / masquer
+Ein-/ausblenden
+Mostrar / ocultar
+
+显示或隐藏 Halo 窗口
+顯示或隱藏 Halo 視窗
+Show or hide the Halo window
+Halo のウィンドウを表示／非表示
+Halo 창 표시 또는 숨기기
+Mostrar u ocultar la ventana de Halo
+Afficher ou masquer la fenêtre de Halo
+Halo-Fenster ein- oder ausblenden
+Mostrar ou ocultar a janela do Halo
+
+自动隐藏
+自動隱藏
+Auto-hide
+自動的に隠す
+자동 숨기기
+Ocultar solo
+Masquage auto
+Autom. ausblenden
+Ocultar sozinho
+
+离开绘画软件时自动隐藏 Halo
+離開繪畫軟體時自動隱藏 Halo
+Hide Halo when you leave the painting app
+ペイントソフトから離れると Halo を隠す
+그림 프로그램을 벗어나면 Halo 숨기기
+Ocultar Halo al salir del programa de dibujo
+Masquer Halo hors du logiciel de dessin
+Halo außerhalb des Malprogramms ausblenden
+Ocultar o Halo ao sair do programa de pintura
+
+设置
+設定
+Settings
+設定
+설정
+Ajustes
+Réglages
+Einstellungen
+Ajustes
+
+打开设置与说明
+打開設定與說明
+Open settings and help
+設定とヘルプを開く
+설정 및 도움말 열기
+Abrir ajustes y ayuda
+Ouvrir les réglages et l'aide
+Einstellungen und Hilfe öffnen
+Abrir configurações e ajuda
+
+菜单
+選單
+Menu
+メニュー
+메뉴
+Menú
+Menu
+Menü
+Menu
+
+打开 Halo 菜单
+打開 Halo 選單
+Open the Halo menu
+Halo メニューを開く
+Halo 메뉴 열기
+Abrir el menú de Halo
+Ouvrir le menu Halo
+Halo-Menü öffnen
+Abrir o menu do Halo
+
+嵌入
+嵌入
+Embed
+埋め込み
+내장
+Incrustar
+Intégrer
+Einbetten
+Encaixar
+
+下方面板
+下方面板
+Lower panel
+下のパネル
+아래 패널
+Panel inferior
+Panneau du bas
+Unteres Bedienfeld
+Painel inferior
+
+展开或收起色板与配色
+展開或收起色板與配色
+Show or hide palette and harmony
+パレットと配色を開閉
+팔레트와 배색 펼치기/접기
+Mostrar u ocultar paleta y armonía
+Afficher ou masquer palette et harmonie
+Palette und Harmonie ein- oder ausblenden
+Mostrar ou ocultar paleta e harmonia
+
+仅滑动条
+僅滑桿
+Sliders only
+スライダーのみ
+슬라이더만
+Solo deslizadores
+Curseurs seuls
+Nur Regler
+Só controles
+
+纵向排列取色面板
+直向排列取色面板
+Stack the pickers vertically
+カラーピッカーを縦に並べる
+색 선택 패널을 세로로 배열
+Colocar los selectores en vertical
+Empiler les sélecteurs
+Farbwähler untereinander anordnen
+Empilhar os seletores
+
+使用色轮
+使用色輪
+Use the color wheel
+カラーサークルを使う
+색상환 사용
+Usar el círculo cromático
+Utiliser le cercle chromatique
+Farbkreis verwenden
+Usar o círculo cromático
+
+色轮跟随
+色輪跟隨
+Wheel follows color
+サークルを色に連動
+색상환 연동
+Círculo dinámico
+Cercle dynamique
+Farbkreis folgt
+Círculo dinâmico
+
+深色模式
+深色模式
+Dark mode
+ダークモード
+어두운 모드
+Modo oscuro
+Mode sombre
+Dunkler Modus
+Modo escuro
+
+贴边隐藏
+貼邊隱藏
+Hide at edge
+端で隠す
+가장자리 숨기기
+Ocultar al borde
+Masquer au bord
+Am Rand ausblenden
+Ocultar na borda
+
+全局按键
+全域按鍵
+Global keys
+グローバルキー
+전역 키
+Teclas globales
+Touches globales
+Globale Tasten
+Teclas globais
+
+全局调色快捷键
+全域調色快速鍵
+Global color shortcuts
+色調整のグローバルショートカット
+색 조절 전역 단축키
+Atajos globales de color
+Raccourcis globaux de couleur
+Globale Tastenkürzel für Farben
+Atalhos globais de cor
+
+重新连接
+重新連線
+Reconnect
+再接続
+다시 연결
+Reconectar
+Reconnecter
+Neu verbinden
+Reconectar
+
+重新连接绘画软件
+重新連線繪畫軟體
+Reconnect to the painting app
+ペイントソフトに再接続
+그림 프로그램에 다시 연결
+Reconectar con el programa de dibujo
+Reconnecter au logiciel de dessin
+Neu mit dem Malprogramm verbinden
+Reconectar ao programa de pintura
+
+CSP 直连的兼容模式
+CSP 直連的相容模式
+Compatibility mode for CSP direct
+CSP 直接接続の互換モード
+CSP 직접 연결의 호환 모드
+Modo de compatibilidad de CSP directo
+Mode de compatibilité de CSP direct
+Kompatibilitätsmodus für CSP direkt
+Modo de compatibilidade do CSP direto
+
+通用模式兼容 CSP 5.0
+通用模式相容 CSP 5.0
+CSP 5.0 compatibility for universal mode
+汎用モードを CSP 5.0 に対応させる
+범용 모드의 CSP 5.0 호환
+Compatibilidad con CSP 5.0 del modo universal
+Compatibilité CSP 5.0 du mode universel
+CSP-5.0-Kompatibilität für den Universalmodus
+Compatibilidade com CSP 5.0 do modo universal
+
+切换到 CSP 直连
+切換到 CSP 直連
+Switch to CSP direct
+CSP 直接接続に切り替え
+CSP 직접 연결로 전환
+Cambiar a CSP directo
+Passer à CSP direct
+Zu CSP direkt wechseln
+Mudar para CSP direto
+
+通用模式
+通用模式
+Universal
+汎用モード
+범용 모드
+Universal
+Universel
+Universal
+Universal
+
+切换到 CSP/优动漫 通用
+切換到 CSP/優動漫 通用
+Switch to CSP / UDM universal
+CSP／UDM 汎用に切り替え
+CSP/UDM 범용으로 전환
+Cambiar a CSP/UDM universal
+Passer à CSP/UDM universel
+Zu CSP/UDM universal wechseln
+Mudar para CSP/UDM universal
+
+优动漫
+優動漫
+UDM Paint
+UDM Paint
+UDM Paint
+UDM Paint
+UDM Paint
+UDM Paint
+UDM Paint
+
+切换到优动漫 直接写入
+切換到優動漫 直接寫入
+Switch to UDM direct write
+UDM 直接書き込みに切り替え
+UDM 직접 쓰기로 전환
+Cambiar a UDM, escritura directa
+Passer à UDM, écriture directe
+Zu UDM, direktes Schreiben, wechseln
+Mudar para UDM, gravação direta
+
+切换到 SAI2
+切換到 SAI2
+Switch to SAI2
+SAI2 に切り替え
+SAI2로 전환
+Cambiar a SAI2
+Passer à SAI2
+Zu SAI2 wechseln
+Mudar para SAI2
+
+切换到 SAI1
+切換到 SAI1
+Switch to SAI1
+SAI1 に切り替え
+SAI1로 전환
+Cambiar a SAI1
+Passer à SAI1
+Zu SAI1 wechseln
+Mudar para SAI1
+
+切换到 Photoshop
+切換到 Photoshop
+Switch to Photoshop
+Photoshop に切り替え
+Photoshop으로 전환
+Cambiar a Photoshop
+Passer à Photoshop
+Zu Photoshop wechseln
+Mudar para o Photoshop
+
+quickbar.json 无法读取（{0}），已改名为 {1} 保留。
+quickbar.json 無法讀取（{0}），已改名為 {1} 保留。
+quickbar.json can't be read ({0}). It was kept as {1}.
+quickbar.json を読み込めません（{0}）。{1} という名前で残しました。
+quickbar.json을 읽을 수 없습니다({0}). {1} 이름으로 남겨 두었습니다.
+No se puede leer quickbar.json ({0}). Se conserva como {1}.
+Impossible de lire quickbar.json ({0}). Il est conservé sous le nom {1}.
+quickbar.json kann nicht gelesen werden ({0}). Die Datei bleibt als {1} erhalten.
+Não foi possível ler quickbar.json ({0}). O arquivo foi mantido como {1}.
+
+quickbar.json 无法读取，也无法改名保留：{0}
+quickbar.json 無法讀取，也無法改名保留：{0}
+quickbar.json can't be read or renamed: {0}
+quickbar.json を読み込めず、名前を変えて残すこともできません：{0}
+quickbar.json을 읽을 수 없고 이름을 바꿔 남겨 둘 수도 없습니다: {0}
+No se puede leer ni renombrar quickbar.json: {0}
+Impossible de lire ou de renommer quickbar.json : {0}
+quickbar.json kann weder gelesen noch umbenannt werden: {0}
+Não foi possível ler nem renomear quickbar.json: {0}
+
+切换窗口
+切換視窗
+Show / hide window
+ウィンドウの表示切り替え
+창 표시/숨기기
+Mostrar u ocultar ventana
+Afficher / masquer la fenêtre
+Fenster ein-/ausblenden
+Mostrar / ocultar janela
+
+无法启用黑白滤镜。
+無法啟用黑白濾鏡。
+Can't turn on the grayscale filter.
+白黒フィルターを有効にできません。
+흑백 필터를 켤 수 없습니다.
+No se puede activar el filtro en grises.
+Impossible d'activer le filtre en niveaux de gris.
+Der Graustufenfilter kann nicht eingeschaltet werden.
+Não foi possível ativar o filtro em tons de cinza.
+
+无法写入 hotkey.ini：{0}
+無法寫入 hotkey.ini：{0}
+Can't save hotkey.ini: {0}
+hotkey.ini に書き込めません：{0}
+hotkey.ini를 저장할 수 없습니다: {0}
+No se puede guardar hotkey.ini: {0}
+Impossible d'enregistrer hotkey.ini : {0}
+hotkey.ini kann nicht gespeichert werden: {0}
+Não foi possível salvar hotkey.ini: {0}
+
+“{0}”已被其他程序占用
+「{0}」已被其他程式佔用
+“{0}” is already used by another program
+「{0}」は他のアプリで使われています
+“{0}” 키는 다른 프로그램에서 사용 중입니다
+Otro programa ya usa «{0}»
+« {0} » est déjà utilisé par un autre programme
+„{0}“ wird schon von einem anderen Programm verwendet
+“{0}” já é usado por outro programa
+
+{0}快捷键无效：无法识别“{1}”。请从 Halo 菜单重新设置。
+{0}快速鍵無效：無法辨識「{1}」。請從 Halo 選單重新設定。
+The shortcut for “{0}” doesn't work: “{1}” isn't recognized. Set it again from the Halo menu.
+「{0}」のショートカットが無効です：「{1}」を認識できません。Halo メニューから設定し直してください。
+“{0}” 단축키가 잘못되었습니다: “{1}”을(를) 인식할 수 없습니다. Halo 메뉴에서 다시 설정하세요.
+El atajo de «{0}» no es válido: no se reconoce «{1}». Defínelo de nuevo en el menú de Halo.
+Le raccourci de « {0} » n'est pas valable : « {1} » n'est pas reconnu. Redéfinissez-le dans le menu Halo.
+Das Tastenkürzel für „{0}“ ist ungültig: „{1}“ wird nicht erkannt. Lege es im Halo-Menü neu fest.
+O atalho de “{0}” não é válido: “{1}” não foi reconhecido. Defina-o de novo no menu do Halo.
+
+{0}快捷键无效：{1}。请从 Halo 菜单重新设置。
+{0}快速鍵無效：{1}。請從 Halo 選單重新設定。
+The shortcut for “{0}” doesn't work: {1}. Set it again from the Halo menu.
+「{0}」のショートカットが無効です：{1}。Halo メニューから設定し直してください。
+“{0}” 단축키를 쓸 수 없습니다: {1}. Halo 메뉴에서 다시 설정하세요.
+El atajo de «{0}» no funciona: {1}. Defínelo de nuevo en el menú de Halo.
+Le raccourci de « {0} » ne fonctionne pas : {1}. Redéfinissez-le dans le menu Halo.
+Das Tastenkürzel für „{0}“ funktioniert nicht: {1}. Lege es im Halo-Menü neu fest.
+O atalho de “{0}” não funciona: {1}. Defina-o de novo no menu do Halo.
+
+“{0}”已经用于{1}
+「{0}」已經用於{1}
+“{0}” is already used for: {1}
+「{0}」はすでに「{1}」で使われています
+“{0}” 키는 이미 “{1}”에 쓰이고 있습니다
+«{0}» ya se usa para: {1}
+« {0} » sert déjà à : {1}
+„{0}“ ist schon belegt: {1}
+“{0}” já é usado para: {1}
+
+{0}快捷键
+{0}快速鍵
+Shortcut: {0}
+ショートカット：{0}
+단축키: {0}
+Atajo: {0}
+Raccourci : {0}
+Tastenkürzel: {0}
+Atalho: {0}
+
+已连接
+已連接
+Connected
+接続済み
+연결됨
+Conectado
+Connecté
+Verbunden
+Conectado
+
+未连接
+未連接
+Not connected
+未接続
+연결 안 됨
+Sin conexión
+Non connecté
+Nicht verbunden
+Sem conexão
+
+立即连接
+立即連接
+Connect now
+今すぐ接続
+지금 연결
+Conectar ahora
+Connecter maintenant
+Jetzt verbinden
+Conectar agora
+
+显示 / 隐藏窗口
+顯示 / 隱藏視窗
+Show / hide window
+ウィンドウを表示／非表示
+창 표시/숨기기
+Mostrar u ocultar ventana
+Afficher / masquer la fenêtre
+Fenster ein-/ausblenden
+Mostrar / ocultar janela
+
+离开绘画软件时自动隐藏
+離開繪畫軟體時自動隱藏
+Hide when leaving the painting app
+ペイントソフトを離れたら隠す
+그림 프로그램을 벗어나면 숨기기
+Ocultar al salir del programa de dibujo
+Masquer hors du logiciel de dessin
+Außerhalb des Malprogramms ausblenden
+Ocultar ao sair do programa de pintura
+
+呼出快捷栏
+呼出快捷列
+Open the quick bar
+クイックバーを開く
+퀵 바 열기
+Abrir la barra rápida
+Ouvrir la barre rapide
+Schnellleiste öffnen
+Abrir a barra rápida
+
+自定义快捷栏
+自訂快捷列
+Customize quick bar
+クイックバーを編集
+퀵 바 편집
+Personalizar barra rápida
+Personnaliser la barre rapide
+Schnellleiste anpassen
+Personalizar barra rápida
+
+退出
+結束
+Quit
+終了
+종료
+Salir
+Quitter
+Beenden
+Sair
+
+无法读取 hotkey.ini：{0}
+無法讀取 hotkey.ini：{0}
+Can't read hotkey.ini: {0}
+hotkey.ini を読み込めません：{0}
+hotkey.ini를 읽을 수 없습니다: {0}
+No se puede leer hotkey.ini: {0}
+Impossible de lire hotkey.ini : {0}
+hotkey.ini kann nicht gelesen werden: {0}
+Não foi possível ler hotkey.ini: {0}
+
+最近
+最近
+Recent
+最近
+최근
+Recientes
+Récentes
+Zuletzt
+Recentes
+
+过渡
+過渡
+Blend
+混色
+혼색
+Mezcla
+Mélange
+Mischung
+Mistura
+
+用过的颜色会出现在这里
+用過的顏色會出現在這裡
+Colors you use appear here
+使った色がここに並びます
+사용한 색이 여기에 나타납니다
+Aquí aparecen los colores que usas
+Vos couleurs utilisées s'affichent ici
+Hier erscheinen benutzte Farben
+As cores que você usa aparecem aqui
+
+色板是空的，点“存入色板”加入颜色
+色板是空的，點「存入色板」加入顏色
+Empty palette. Click “Save” to add colors
+パレットは空です。「保存」で色を追加します
+팔레트가 비어 있습니다. “저장”으로 색을 추가하세요
+Paleta vacía. Pulsa «Guardar» para añadir
+Palette vide. « Ajouter » y met une couleur
+Palette leer. „Speichern“ fügt Farben hinzu
+Paleta vazia. Clique em “Salvar”
+
+已存入“{0}”
+已存入「{0}」
+Added to “{0}”
+「{0}」に保存しました
+“{0}”에 저장했습니다
+Guardado en «{0}»
+Ajouté à « {0} »
+In „{0}“ gespeichert
+Salvo em “{0}”
+
+已复制 {0}
+已複製 {0}
+Copied {0}
+{0} をコピーしました
+{0} 복사됨
+{0} copiado
+{0} copié
+{0} kopiert
+{0} copiado
+
+复制失败，剪贴板正被其他程序使用
+複製失敗，剪貼簿正被其他程式使用
+Couldn't copy: the clipboard is in use by another program
+コピーできませんでした。クリップボードが他のアプリで使用中です
+복사하지 못했습니다. 다른 프로그램이 클립보드를 사용 중입니다
+No se pudo copiar: otro programa está usando el portapapeles
+Copie impossible : le presse-papiers est utilisé par un autre programme
+Kopieren fehlgeschlagen: Die Zwischenablage wird von einem anderen Programm benutzt
+Não foi possível copiar: a área de transferência está em uso por outro programa
+
+取消固定
+取消固定
+Unpin
+固定を解除
+고정 해제
+Dejar de fijar
+Détacher
+Lösen
+Desafixar
+
+固定，用完不自动关闭
+固定，用完不自動關閉
+Pin: stays open after use
+固定：使ったあとも閉じません
+고정: 사용 후에도 닫히지 않습니다
+Fijar: no se cierra tras usarla
+Épingler : reste ouverte après usage
+Anheften: bleibt nach Gebrauch offen
+Fixar: não fecha depois de usar
+
+Halo 快捷栏
+Halo 快捷列
+Halo quick bar
+Halo クイックバー
+Halo 퀵 바
+Barra rápida de Halo
+Barre rapide Halo
+Halo-Schnellleiste
+Barra rápida do Halo
+
+Halo 提示
+Halo 提示
+Halo
+Halo からのお知らせ
+Halo 알림
+Aviso de Halo
+Message de Halo
+Hinweis von Halo
+Aviso do Halo
+
+录制按键
+錄製按鍵
+Record keys
+キーの登録
+키 입력
+Grabar teclas
+Saisie des touches
+Tasten aufnehmen
+Gravar teclas
+
+按下这个按钮要代替的键，例如 Ctrl+Z 或 B
+按下這個按鈕要代替的鍵，例如 Ctrl+Z 或 B
+Press the keys this button should send, such as Ctrl+Z or B
+ボタンに割り当てるキーを押してください（例：Ctrl+Z、B）
+버튼이 대신 누를 키를 누르세요 (예: Ctrl+Z, B)
+Pulsa las teclas que enviará el botón, p. ej. Ctrl+Z o B
+Appuyez sur les touches à envoyer, p. ex. Ctrl+Z ou B
+Drücke die Tasten für diesen Knopf, z. B. Strg+Z oder B
+Pressione as teclas que o botão vai enviar, ex.: Ctrl+Z ou B
+
+直接按下组合键，也可以同时按住两个普通键
+直接按下組合鍵，也可以同時按住兩個普通鍵
+Press a key combination, or hold two ordinary keys together
+キーの組み合わせか、普通のキー 2 つを同時に押してください
+키 조합을 누르거나 일반 키 두 개를 함께 누르세요
+Pulsa una combinación o dos teclas normales a la vez
+Appuyez sur une combinaison, ou sur deux touches ensemble
+Tastenkombination drücken oder zwei normale Tasten zugleich
+Pressione uma combinação ou duas teclas comuns juntas
+
+这个键不能用作快捷键，请换一个
+這個鍵不能用作快速鍵，請換一個
+This key can't be used as a shortcut. Try another one
+このキーはショートカットに使えません。別のキーにしてください
+이 키는 단축키로 쓸 수 없습니다. 다른 키를 고르세요
+Esta tecla no sirve como atajo. Prueba con otra
+Cette touche ne peut pas servir de raccourci. Essayez-en une autre
+Diese Taste geht nicht als Tastenkürzel. Nimm eine andere
+Esta tecla não serve como atalho. Tente outra
+
+单独一个键会影响打字，请加 Ctrl 或同时按两个键
+單獨一個鍵會影響打字，請加 Ctrl 或同時按兩個鍵
+A single key would interfere with typing. Add Ctrl or press two keys together
+キー 1 つだけでは文字入力に影響します。Ctrl を加えるか、2 つ同時に押してください
+키 하나만 쓰면 글자 입력에 방해됩니다. Ctrl을 더하거나 두 키를 함께 누르세요
+Una sola tecla estorbaría al escribir. Añade Ctrl o pulsa dos teclas a la vez
+Une seule touche gênerait la saisie. Ajoutez Ctrl ou appuyez sur deux touches ensemble
+Eine einzelne Taste würde beim Tippen stören. Nimm Strg dazu oder zwei Tasten zugleich
+Uma tecla só atrapalharia a digitação. Adicione Ctrl ou pressione duas teclas juntas
+
+Win 键请用上面的按钮选择
+Win 鍵請用上面的按鈕選擇
+To use the Win key, click the button above
+Win キーは上のボタンで選んでください
+Win 키는 위의 버튼으로 고르세요
+Para la tecla Win, usa el botón de arriba
+Pour la touche Win, utilisez le bouton ci-dessus
+Die Win-Taste bitte mit dem Knopf oben wählen
+Para a tecla Win, use o botão acima
+
+清除
+清除
+Clear
+クリア
+지우기
+Borrar
+Effacer
+Löschen
+Limpar
+
+等待按键…
+等待按鍵…
+Waiting for keys…
+キー入力を待っています…
+키 입력 대기 중…
+Esperando teclas…
+En attente des touches…
+Warte auf Tasten…
+Aguardando teclas…
+
+空格
+空白鍵
+Space
+Space
+Space
+Espacio
+Espace
+Leertaste
+Espaço
+
+退格
+退格
+Backspace
+Backspace
+Backspace
+Retroceso
+Retour arr.
+Rücktaste
+Backspace
+
+palettes.json 无法读取（{0}），已改名为 {1} 保留。
+palettes.json 無法讀取（{0}），已改名為 {1} 保留。
+palettes.json can't be read ({0}). It was kept as {1}.
+palettes.json を読み込めません（{0}）。{1} という名前で残しました。
+palettes.json을 읽을 수 없습니다({0}). {1} 이름으로 남겨 두었습니다.
+No se puede leer palettes.json ({0}). Se conserva como {1}.
+Impossible de lire palettes.json ({0}). Il est conservé sous le nom {1}.
+palettes.json kann nicht gelesen werden ({0}). Die Datei bleibt als {1} erhalten.
+Não foi possível ler palettes.json ({0}). O arquivo foi mantido como {1}.
+
+palettes.json 无法读取，也无法改名保留：{0}
+palettes.json 無法讀取，也無法改名保留：{0}
+palettes.json can't be read or renamed: {0}
+palettes.json を読み込めず、名前を変えて残すこともできません：{0}
+palettes.json을 읽을 수 없고 이름을 바꿔 남겨 둘 수도 없습니다: {0}
+No se puede leer ni renombrar palettes.json: {0}
+Impossible de lire ou de renommer palettes.json : {0}
+palettes.json kann weder gelesen noch umbenannt werden: {0}
+Não foi possível ler nem renomear palettes.json: {0}
+
+我的色板
+我的色板
+My palette
+マイパレット
+내 팔레트
+Mi paleta
+Ma palette
+Meine Palette
+Minha paleta
+
+未命名
+未命名
+Untitled
+名称未設定
+이름 없음
+Sin nombre
+Sans nom
+Unbenannt
+Sem nome
+
+不支持的格式 .{0}
+不支援的格式 .{0}
+Unsupported format .{0}
+対応していない形式です：.{0}
+지원하지 않는 형식입니다: .{0}
+Formato .{0} no admitido
+Format .{0} non pris en charge
+Format .{0} wird nicht unterstützt
+Formato .{0} não suportado
+
+文件里没有可用的颜色
+檔案裡沒有可用的顏色
+The file contains no usable colors
+使える色がファイルにありません
+파일에 쓸 수 있는 색이 없습니다
+El archivo no contiene colores utilizables
+Le fichier ne contient aucune couleur utilisable
+Die Datei enthält keine verwendbaren Farben
+O arquivo não contém cores utilizáveis
+
+不是有效的 GPL 色板
+不是有效的 GPL 色板
+Not a valid GPL palette
+正しい GPL パレットではありません
+올바른 GPL 팔레트가 아닙니다
+No es una paleta GPL válida
+Ce n'est pas une palette GPL valable
+Keine gültige GPL-Palette
+Não é uma paleta GPL válida
+
+ACO 文件已损坏
+ACO 檔案已損壞
+The ACO file is damaged
+ACO ファイルが壊れています
+ACO 파일이 손상되었습니다
+El archivo ACO está dañado
+Le fichier ACO est endommagé
+Die ACO-Datei ist beschädigt
+O arquivo ACO está danificado
+
+不是有效的 ACO 色板
+不是有效的 ACO 色板
+Not a valid ACO palette
+正しい ACO スウォッチではありません
+올바른 ACO 팔레트가 아닙니다
+No es una paleta ACO válida
+Ce n'est pas une palette ACO valable
+Keine gültige ACO-Palette
+Não é uma paleta ACO válida
+
+CSP 直连
+CSP 直連
+CSP direct
+CSP 直接接続
+CSP 직접 연결
+CSP directo
+CSP direct
+CSP direkt
+CSP direto
+
+CSP/优动漫 通用
+CSP/優動漫 通用
+CSP / UDM universal
+CSP／UDM 汎用
+CSP/UDM 범용
+CSP/UDM universal
+CSP/UDM universel
+CSP/UDM universal
+CSP/UDM universal
+
+优动漫 直接写入
+優動漫 直接寫入
+UDM direct write
+UDM 直接書き込み
+UDM 직접 쓰기
+UDM, escritura directa
+UDM, écriture directe
+UDM, direktes Schreiben
+UDM, gravação direta
+
+在 CSP 点击“文件 → 连接智能手机”，会自动连接
+在 CSP 點擊「檔案 → 連接智慧型手機」，會自動連接
+In CSP, click “File → Connect to smartphone” and Halo connects by itself
+CSP で「ファイル → スマートフォンを接続」をクリックすると自動で接続します
+CSP에서 “파일 → 스마트폰 접속”을 누르면 자동으로 연결됩니다
+En CSP, haz clic en «Archivo → Conectar a smartphone» y Halo se conectará solo
+Dans CSP, cliquez sur « Fichier → Connecter le smartphone » : Halo se connecte tout seul
+In CSP auf „Datei → Mit Smartphone verbinden“ klicken, dann verbindet sich Halo von selbst
+No CSP, clique em “Arquivo → Conectar com smartphone” e o Halo se conecta sozinho
+
+等待 CSP 打开，会自动连接
+等待 CSP 打開，會自動連接
+Waiting for CSP to open. Halo will connect by itself
+CSP が開くのを待っています。開くと自動で接続します
+CSP를 기다리는 중, 열리면 자동 연결
+Esperando CSP. Halo se conectará solo
+En attente de CSP. Connexion automatique
+Warte auf CSP. Halo verbindet sich selbst
+Aguardando o CSP. O Halo conecta sozinho
+
+CSP 正在启动或忙碌，稍后自动连接
+CSP 正在啟動或忙碌，稍後自動連接
+CSP is starting or busy. Halo will connect shortly
+CSP が起動中か処理中です。まもなく自動で接続します
+CSP가 시작 중이거나 바쁩니다. 잠시 후 자동으로 연결됩니다
+CSP se está iniciando o está ocupado. Halo se conectará enseguida
+CSP démarre ou est occupé. Halo se connectera dans un instant
+CSP startet oder ist beschäftigt. Halo verbindet sich gleich
+O CSP está iniciando ou ocupado. O Halo se conectará em instantes
+
+另一个程序正连着 CSP，关掉它就会自动连接
+另一個程式正連著 CSP，關掉它就會自動連接
+Another program is connected to CSP. Close it and Halo will connect by itself
+別のアプリが CSP に接続中です。それを閉じると自動で接続します
+다른 프로그램이 CSP에 연결되어 있습니다. 그 프로그램을 닫으면 자동으로 연결됩니다
+Otro programa está conectado a CSP. Ciérralo y Halo se conectará solo
+Un autre programme est connecté à CSP. Fermez-le et Halo se connectera tout seul
+Ein anderes Programm ist mit CSP verbunden. Schließe es, dann verbindet sich Halo von selbst
+Outro programa está conectado ao CSP. Feche-o e o Halo se conectará sozinho
+
+{0} 正连着 CSP，关掉它就会自动连接
+{0} 正連著 CSP，關掉它就會自動連接
+{0} is connected to CSP. Close it and Halo will connect by itself
+{0} が CSP に接続中です。閉じると自動で接続します
+{0}이(가) CSP에 연결되어 있습니다. 닫으면 자동으로 연결됩니다
+{0} está conectado a CSP. Ciérralo y Halo se conectará solo
+{0} est connecté à CSP. Fermez-le et Halo se connectera tout seul
+{0} ist mit CSP verbunden. Schließe es, dann verbindet sich Halo von selbst
+{0} está conectado ao CSP. Feche-o e o Halo se conectará sozinho
+
+连接正常
+連線正常
+The connection is fine
+接続に問題はありません
+연결 상태가 정상입니다
+La conexión funciona bien
+La connexion fonctionne
+Die Verbindung ist in Ordnung
+A conexão está funcionando
+
+已自动连接 CSP，二维码窗口可以关掉了
+已自動連接 CSP，QR 碼視窗可以關掉了
+Connected to CSP. You can close the QR code window now
+CSP に自動で接続しました。QR コードのウィンドウは閉じてかまいません
+CSP에 자동으로 연결되었습니다. QR 코드 창은 닫아도 됩니다
+Conectado a CSP. Ya puedes cerrar la ventana del código QR
+Connecté à CSP. Vous pouvez fermer la fenêtre du QR code
+Mit CSP verbunden. Das Fenster mit dem QR-Code kann geschlossen werden
+Conectado ao CSP. Já pode fechar a janela do código QR
+
+配对已失效。{0}
+配對已失效。{0}
+The pairing is no longer valid. {0}
+ペアリングが無効になりました。{0}
+연결 정보가 더 이상 유효하지 않습니다. {0}
+El emparejamiento ya no es válido. {0}
+L'appairage n'est plus valable. {0}
+Die Kopplung ist nicht mehr gültig. {0}
+O pareamento não é mais válido. {0}
+
+连接成功，以后会自动连接。二维码窗口可以关掉了
+連接成功，以後會自動連接。QR 碼視窗可以關掉了
+Connected. From now on Halo connects by itself. You can close the QR code window
+接続しました。次からは自動で接続します。QR コードのウィンドウは閉じてかまいません
+연결되었습니다. 앞으로는 자동으로 연결됩니다. QR 코드 창은 닫아도 됩니다
+Conectado. A partir de ahora será automático. Ya puedes cerrar la ventana del código QR
+Connecté. Ce sera désormais automatique. Vous pouvez fermer la fenêtre du QR code
+Verbunden. Ab jetzt geht das automatisch. Das Fenster mit dem QR-Code kann geschlossen werden
+Conectado. A partir de agora será automático. Já pode fechar a janela do código QR
+
+已连接，但无法保存配对，下次还要再扫描：{0}
+已連接，但無法儲存配對，下次還要再掃描：{0}
+Connected, but the pairing couldn't be saved, so you'll need to scan again next time: {0}
+接続しましたが、ペアリングを保存できませんでした。次回もう一度読み取りが必要です：{0}
+연결되었지만 연결 정보를 저장하지 못했습니다. 다음에 다시 스캔해야 합니다: {0}
+Conectado, pero no se pudo guardar el emparejamiento. La próxima vez habrá que escanear de nuevo: {0}
+Connecté, mais l'appairage n'a pas pu être enregistré. Il faudra scanner à nouveau la prochaine fois : {0}
+Verbunden, aber die Kopplung konnte nicht gespeichert werden. Beim nächsten Mal ist ein neuer Scan nötig: {0}
+Conectado, mas não foi possível salvar o pareamento. Na próxima vez será preciso ler o código de novo: {0}
+
+颜色似乎没有设置成功。请检查绘画软件的“屏幕拾色”快捷键是否为 Ctrl+Shift+Alt+{0}
+顏色似乎沒有設定成功。請檢查繪畫軟體的「獲取畫面的顏色」捷徑鍵是否為 Ctrl+Shift+Alt+{0}
+The color doesn't seem to have changed. Check that “Pick screen color” in your painting app uses Ctrl+Shift+Alt+{0}
+色が設定されなかったようです。ペイントソフトの「画面の色を取得」のショートカットが Ctrl+Shift+Alt+{0} か確認してください
+색이 설정되지 않은 것 같습니다. 그림 프로그램의 “화면색 추출” 단축키가 Ctrl+Shift+Alt+{0}인지 확인하세요
+Parece que el color no cambió. Comprueba que «Obtener color de pantalla» use Ctrl+Shift+Alt+{0} en el programa de dibujo
+La couleur ne semble pas avoir changé. Vérifiez que « Extraire une couleur de l'écran » utilise Ctrl+Shift+Alt+{0} dans le logiciel de dessin
+Die Farbe wurde offenbar nicht übernommen. Prüfe, ob „Bildschirmfarbe aufnehmen“ im Malprogramm auf Strg+Umschalt+Alt+{0} liegt
+Parece que a cor não mudou. Verifique se “Selecionar cor da tela” usa Ctrl+Shift+Alt+{0} no programa de pintura
+
+连接已断开
+連線已中斷
+Disconnected
+接続が切れました
+연결이 끊어졌습니다
+Se perdió la conexión
+Connexion perdue
+Verbindung getrennt
+A conexão caiu
+
+正在等待绘画软件
+正在等待繪畫軟體
+Waiting for the painting app
+ペイントソフトを待っています
+그림 프로그램을 기다리는 중
+Esperando al programa de dibujo
+En attente du logiciel de dessin
+Warte auf das Malprogramm
+Aguardando o programa de pintura
+
+CSP 没有回应
+CSP 沒有回應
+CSP isn't responding
+CSP が応答しません
+CSP가 응답하지 않습니다
+CSP no responde
+CSP ne répond pas
+CSP antwortet nicht
+O CSP não responde
+
+CSP 拒绝了连接（{0}）
+CSP 拒絕了連線（{0}）
+CSP refused the connection ({0})
+CSP に接続を拒否されました（{0}）
+CSP가 연결을 거부했습니다({0})
+CSP rechazó la conexión ({0})
+CSP a refusé la connexion ({0})
+CSP hat die Verbindung abgelehnt ({0})
+O CSP recusou a conexão ({0})
+
+CSP 还没有准备好
+CSP 還沒有準備好
+CSP isn't ready yet
+CSP の準備がまだできていません
+CSP가 아직 준비되지 않았습니다
+CSP aún no está listo
+CSP n'est pas encore prêt
+CSP ist noch nicht bereit
+O CSP ainda não está pronto
+
+未知原因
+未知原因
+unknown reason
+原因不明
+알 수 없는 이유
+motivo desconocido
+raison inconnue
+unbekannter Grund
+motivo desconhecido
+
+CSP 已断开连接
+CSP 已中斷連線
+CSP closed the connection
+CSP が接続を切りました
+CSP가 연결을 끊었습니다
+CSP cerró la conexión
+CSP a fermé la connexion
+CSP hat die Verbindung getrennt
+O CSP encerrou a conexão
+
+{0} 未运行
+{0} 沒有執行
+{0} isn't running
+{0} が起動していません
+{0}이(가) 실행 중이 아닙니다
+{0} no está abierto
+{0} n'est pas lancé
+{0} läuft nicht
+{0} não está aberto
+
+还没有绑定 {0}：把鼠标停在 {0} 的前景色色块上，按 M 键
+還沒有綁定 {0}：把滑鼠停在 {0} 的前景色色塊上，按 M 鍵
+{0} isn't linked yet: point at the foreground color swatch in {0} and press M
+{0} がまだ登録されていません。{0} の描画色の上にマウスを合わせて M キーを押してください
+{0}이(가) 아직 등록되지 않았습니다. {0}의 전경색 위에 마우스를 올리고 M 키를 누르세요
+{0} aún no está vinculado: apunta al color de primer plano en {0} y pulsa M
+{0} n'est pas encore lié : pointez la couleur de premier plan dans {0} et appuyez sur M
+{0} ist noch nicht verknüpft: Zeige in {0} auf das Vordergrundfarbfeld und drücke M
+{0} ainda não está vinculado: aponte para a cor de primeiro plano em {0} e pressione M
+
+{0} 的版本已改变，请重新把鼠标停在前景色色块上按 M 键
+{0} 的版本已改變，請重新把滑鼠停在前景色色塊上按 M 鍵
+The version of {0} has changed. Point at the foreground color swatch and press M again
+{0} のバージョンが変わりました。描画色の上にマウスを合わせて、もう一度 M キーを押してください
+{0} 버전이 바뀌었습니다. 전경색 위에 마우스를 올리고 M 키를 다시 누르세요
+La versión de {0} ha cambiado. Apunta al color de primer plano y pulsa M de nuevo
+La version de {0} a changé. Pointez la couleur de premier plan et appuyez de nouveau sur M
+Die Version von {0} hat sich geändert. Zeige auf das Vordergrundfarbfeld und drücke erneut M
+A versão do {0} mudou. Aponte para a cor de primeiro plano e pressione M de novo
+
+无法访问 {0}。如果它以管理员身份运行，取色器也需要以管理员身份运行
+無法存取 {0}。如果它以系統管理員身分執行，取色器也需要以系統管理員身分執行
+Can't access {0}. If it runs as administrator, Halo has to run as administrator too
+{0} にアクセスできません。管理者として実行されている場合は、Halo も管理者として実行してください
+{0}에 접근할 수 없습니다. 관리자 권한으로 실행 중이라면 Halo도 관리자 권한으로 실행해야 합니다
+No se puede acceder a {0}. Si se ejecuta como administrador, Halo también debe hacerlo
+Impossible d'accéder à {0}. S'il est lancé en administrateur, Halo doit l'être aussi
+Kein Zugriff auf {0}. Läuft es als Administrator, muss auch Halo als Administrator laufen
+Não foi possível acessar {0}. Se ele roda como administrador, o Halo também precisa rodar
+
+鼠标下面不是 {0} 的窗口，请停在它的前景色色块上再按 M 键
+滑鼠下面不是 {0} 的視窗，請停在它的前景色色塊上再按 M 鍵
+The window under the mouse isn't {0}. Point at its foreground color swatch and press M
+マウスの下は {0} のウィンドウではありません。描画色の上に合わせてから M キーを押してください
+마우스 아래 창이 {0}이(가) 아닙니다. 전경색 위에 올리고 M 키를 누르세요
+La ventana bajo el ratón no es {0}. Apunta a su color de primer plano y pulsa M
+La fenêtre sous la souris n'est pas {0}. Pointez sa couleur de premier plan et appuyez sur M
+Das Fenster unter der Maus ist nicht {0}. Zeige auf das Vordergrundfarbfeld und drücke M
+A janela sob o mouse não é {0}. Aponte para a cor de primeiro plano e pressione M
+
+读不到鼠标下的颜色
+讀不到滑鼠下的顏色
+Can't read the color under the mouse
+マウスの位置の色を読み取れません
+마우스 아래의 색을 읽을 수 없습니다
+No se puede leer el color bajo el ratón
+Impossible de lire la couleur sous la souris
+Die Farbe unter der Maus ist nicht lesbar
+Não foi possível ler a cor sob o mouse
+
+请先在 {0} 里选一个鲜艳的颜色（比如橙色），再把鼠标停在前景色色块上按 M 键
+請先在 {0} 裡選一個鮮豔的顏色（比如橙色），再把滑鼠停在前景色色塊上按 M 鍵
+First choose a vivid color in {0}, such as orange, then point at the foreground color swatch and press M
+先に {0} で鮮やかな色（オレンジなど）を選び、描画色の上にマウスを合わせて M キーを押してください
+먼저 {0}에서 선명한 색(예: 주황)을 고른 뒤 전경색 위에 마우스를 올리고 M 키를 누르세요
+Primero elige un color vivo en {0}, como el naranja, y luego apunta al color de primer plano y pulsa M
+Choisissez d'abord une couleur vive dans {0}, comme l'orange, puis pointez la couleur de premier plan et appuyez sur M
+Wähle in {0} zuerst eine kräftige Farbe, etwa Orange, zeige dann auf das Vordergrundfarbfeld und drücke M
+Primeiro escolha uma cor viva no {0}, como laranja, depois aponte para a cor de primeiro plano e pressione M
+
+{0} 绑定成功
+{0} 綁定成功
+{0} is linked
+{0} を登録しました
+{0}을(를) 등록했습니다
+{0} vinculado
+{0} est lié
+{0} ist verknüpft
+{0} vinculado
+
+找到 {0} 个可能的位置。请在 {1} 里换一个鲜艳的颜色，再按一次 M 键
+找到 {0} 個可能的位置。請在 {1} 裡換一個鮮豔的顏色，再按一次 M 鍵
+Found {0} possible places. Choose another vivid color in {1} and press M again
+候補が {0} か所見つかりました。{1} で別の鮮やかな色を選び、もう一度 M キーを押してください
+가능한 위치를 {0}곳 찾았습니다. {1}에서 다른 선명한 색을 고르고 M 키를 다시 누르세요
+Hay {0} ubicaciones posibles. Elige otro color vivo en {1} y pulsa M de nuevo
+{0} emplacements possibles. Choisissez une autre couleur vive dans {1} et appuyez de nouveau sur M
+{0} mögliche Stellen gefunden. Wähle in {1} eine andere kräftige Farbe und drücke erneut M
+Há {0} posições possíveis. Escolha outra cor viva no {1} e pressione M de novo
+
+没有找到这个颜色，请确认鼠标停在前景色色块上，然后重试
+沒有找到這個顏色，請確認滑鼠停在前景色色塊上，然後重試
+Color not found. Make sure the mouse is on the foreground color swatch and try again
+この色が見つかりません。マウスが描画色の上にあるか確認して、もう一度試してください
+이 색을 찾지 못했습니다. 마우스가 전경색 위에 있는지 확인하고 다시 시도하세요
+No se encontró el color. Asegúrate de apuntar al color de primer plano e inténtalo de nuevo
+Couleur introuvable. Vérifiez que la souris est sur la couleur de premier plan et réessayez
+Farbe nicht gefunden. Prüfe, ob die Maus auf dem Vordergrundfarbfeld steht, und versuche es noch einmal
+Cor não encontrada. Confira se o mouse está sobre a cor de primeiro plano e tente de novo
+
+没有安装 Photoshop
+沒有安裝 Photoshop
+Photoshop isn't installed
+Photoshop がインストールされていません
+Photoshop이 설치되어 있지 않습니다
+Photoshop no está instalado
+Photoshop n'est pas installé
+Photoshop ist nicht installiert
+O Photoshop não está instalado
+
+Photoshop 未运行。如果它以管理员身份运行，取色器也需要以管理员身份运行
+Photoshop 沒有執行。如果它以系統管理員身分執行，取色器也需要以系統管理員身分執行
+Photoshop isn't running. If it runs as administrator, Halo has to run as administrator too
+Photoshop が起動していません。管理者として実行されている場合は、Halo も管理者として実行してください
+Photoshop이 실행 중이 아닙니다. 관리자 권한으로 실행 중이라면 Halo도 관리자 권한으로 실행해야 합니다
+Photoshop no está abierto. Si se ejecuta como administrador, Halo también debe hacerlo
+Photoshop n'est pas lancé. S'il est lancé en administrateur, Halo doit l'être aussi
+Photoshop läuft nicht. Läuft es als Administrator, muss auch Halo als Administrator laufen
+O Photoshop não está aberto. Se ele roda como administrador, o Halo também precisa rodar
+
+无法与 Photoshop 通信
+無法與 Photoshop 通訊
+Can't communicate with Photoshop
+Photoshop と通信できません
+Photoshop과 통신할 수 없습니다
+No hay comunicación con Photoshop
+Impossible de communiquer avec Photoshop
+Keine Verbindung zu Photoshop möglich
+Não foi possível se comunicar com o Photoshop
+
+还没有绑定窗口：把鼠标停在绘画软件的标题栏上，按 H 键
+還沒有綁定視窗：把滑鼠停在繪畫軟體的標題列上，按 H 鍵
+No window linked yet: point at the title bar of your painting app and press H
+ウィンドウがまだ登録されていません。ペイントソフトのタイトルバーにマウスを合わせて H キーを押してください
+아직 등록된 창이 없습니다. 그림 프로그램의 제목 표시줄에 마우스를 올리고 H 키를 누르세요
+Aún no hay ventana vinculada: apunta a la barra de título del programa de dibujo y pulsa H
+Aucune fenêtre liée : pointez la barre de titre du logiciel de dessin et appuyez sur H
+Noch kein Fenster verknüpft: Zeige auf die Titelleiste des Malprogramms und drücke H
+Nenhuma janela vinculada: aponte para a barra de título do programa de pintura e pressione H
+
+请先把鼠标移到绘画软件的标题栏上，再按 H 键
+請先把滑鼠移到繪畫軟體的標題列上，再按 H 鍵
+Move the mouse to the title bar of your painting app first, then press H
+先にマウスをペイントソフトのタイトルバーに合わせてから H キーを押してください
+먼저 그림 프로그램의 제목 표시줄에 마우스를 올린 뒤 H 키를 누르세요
+Primero lleva el ratón a la barra de título del programa de dibujo y luego pulsa H
+Placez d'abord la souris sur la barre de titre du logiciel de dessin, puis appuyez sur H
+Bewege die Maus zuerst auf die Titelleiste des Malprogramms und drücke dann H
+Primeiro leve o mouse à barra de título do programa de pintura e depois pressione H
+
+无法识别这个窗口。如果它以管理员身份运行，取色器也需要以管理员身份运行
+無法辨識這個視窗。如果它以系統管理員身分執行，取色器也需要以系統管理員身分執行
+Can't identify this window. If it runs as administrator, Halo has to run as administrator too
+このウィンドウを識別できません。管理者として実行されている場合は、Halo も管理者として実行してください
+이 창을 식별할 수 없습니다. 관리자 권한으로 실행 중이라면 Halo도 관리자 권한으로 실행해야 합니다
+No se puede identificar esta ventana. Si se ejecuta como administrador, Halo también debe hacerlo
+Impossible d'identifier cette fenêtre. Si elle est lancée en administrateur, Halo doit l'être aussi
+Dieses Fenster ist nicht erkennbar. Läuft es als Administrator, muss auch Halo als Administrator laufen
+Não foi possível identificar esta janela. Se ela roda como administrador, o Halo também precisa rodar
+
+已绑定窗口 {0}
+已綁定視窗 {0}
+Linked window {0}
+ウィンドウ {0} を登録しました
+{0} 창을 등록했습니다
+Ventana {0} vinculada
+Fenêtre {0} liée
+Fenster {0} verknüpft
+Janela {0} vinculada
+
+读不到窗口位置
+讀不到視窗位置
+Can't read the window position
+ウィンドウの位置を取得できません
+창 위치를 읽을 수 없습니다
+No se puede leer la posición de la ventana
+Impossible de lire la position de la fenêtre
+Die Fensterposition ist nicht lesbar
+Não foi possível ler a posição da janela
+
+已绑定前景色位置
+已綁定前景色位置
+Linked the foreground color position
+描画色の位置を登録しました
+전경색 위치를 등록했습니다
+Posición del color de primer plano vinculada
+Position de la couleur de premier plan liée
+Position der Vordergrundfarbe verknüpft
+Posição da cor de primeiro plano vinculada
+
+点击标题栏的嵌入按钮，取色器会贴在绘画软件窗口里。拖动标题栏可以放到任何位置，例如盖住 CSP 自己的色环面板，靠近面板边缘会自动对齐。嵌入后按 H、M 键时，请让这个设置页保持打开。
+點擊標題列的嵌入按鈕，取色器會貼在繪畫軟體視窗裡。拖曳標題列可以放到任何位置，例如蓋住 CSP 自己的色環面板，靠近面板邊緣會自動對齊。嵌入後按 H、M 鍵時，請讓這個設定頁保持打開。
+Click the embed button in the title bar to place Halo inside the painting app's window. Drag the title bar to put it anywhere, for example over CSP's own color wheel; it snaps to nearby panel edges. While embedded, keep this settings page open when you press H or M.
+タイトルバーの埋め込みボタンをクリックすると、Halo がペイントソフトのウィンドウ内に表示されます。タイトルバーをドラッグすれば、CSP のカラーサークルの上など好きな場所に置けます。パネルの端に近づけると自動でそろいます。埋め込み中に H や M キーを使うときは、この設定ページを開いたままにしてください。
+제목 표시줄의 내장 버튼을 누르면 Halo가 그림 프로그램 창 안에 붙습니다. 제목 표시줄을 끌어 CSP의 컬러 서클 위 등 원하는 곳에 둘 수 있고, 패널 가장자리에 가까워지면 자동으로 맞춰집니다. 내장 상태에서 H, M 키를 쓸 때는 이 설정 페이지를 열어 두세요.
+Haz clic en el botón de incrustar de la barra de título para colocar Halo dentro de la ventana del programa de dibujo. Arrastra la barra de título para ponerlo donde quieras, por ejemplo sobre el círculo de color de CSP; se ajusta a los bordes de los paneles. Mientras esté incrustado, deja abierta esta página al pulsar H o M.
+Cliquez sur le bouton d'intégration de la barre de titre pour placer Halo dans la fenêtre du logiciel de dessin. Faites glisser la barre de titre pour le mettre où vous voulez, par exemple sur le cercle chromatique de CSP ; il s'aligne sur les bords des panneaux. En mode intégré, laissez cette page ouverte pour utiliser H ou M.
+Klicke auf den Einbetten-Knopf in der Titelleiste, um Halo in das Fenster des Malprogramms zu setzen. Ziehe die Titelleiste an eine beliebige Stelle, etwa über den Farbkreis von CSP; an Rändern von Bedienfeldern rastet Halo ein. Lass eingebettet diese Seite offen, wenn du H oder M drückst.
+Clique no botão de encaixar da barra de título para colocar o Halo dentro da janela do programa de pintura. Arraste a barra de título para qualquer lugar, por exemplo sobre o círculo de cores do CSP; ele se alinha às bordas dos painéis. Enquanto estiver encaixado, deixe esta página aberta ao pressionar H ou M.
+
+第一次使用：在 CSP 点击“文件 → 连接智能手机”，出现二维码后会自动连接，不需要手机。连上之后可以关掉二维码窗口。
+第一次使用：在 CSP 點擊「檔案 → 連接智慧型手機」，出現 QR 碼後會自動連接，不需要手機。連上之後可以關掉 QR 碼視窗。
+First time: in CSP, click “File → Connect to smartphone”. When the QR code appears, Halo connects by itself; no phone needed. You can close the QR code window once connected.
+初めて使うとき：CSP で「ファイル → スマートフォンを接続」をクリックします。QR コードが表示されると自動で接続します。スマートフォンは不要です。接続後は QR コードのウィンドウを閉じてかまいません。
+처음 사용할 때: CSP에서 “파일 → 스마트폰 접속”을 누르세요. QR 코드가 나타나면 자동으로 연결되며 스마트폰은 필요 없습니다. 연결된 뒤에는 QR 코드 창을 닫아도 됩니다.
+La primera vez: en CSP, haz clic en «Archivo → Conectar a smartphone». Cuando aparezca el código QR, Halo se conectará solo, sin necesidad de teléfono. Después puedes cerrar la ventana del código QR.
+La première fois : dans CSP, cliquez sur « Fichier → Connecter le smartphone ». Dès que le QR code s'affiche, Halo se connecte tout seul, sans téléphone. Vous pouvez ensuite fermer la fenêtre du QR code.
+Beim ersten Mal: Klicke in CSP auf „Datei → Mit Smartphone verbinden“. Sobald der QR-Code erscheint, verbindet sich Halo von selbst, ganz ohne Telefon. Danach kann das Fenster mit dem QR-Code geschlossen werden.
+Na primeira vez: no CSP, clique em “Arquivo → Conectar com smartphone”. Quando o código QR aparecer, o Halo se conecta sozinho, sem precisar de celular. Depois você pode fechar a janela do código QR.
+
+以后不论先开 CSP 还是先开取色器，都会自动连接。万一没有接上，再点一次“连接智能手机”就会自动接回。
+以後不論先開 CSP 還是先開取色器，都會自動連接。萬一沒有接上，再點一次「連接智慧型手機」就會自動接回。
+After that Halo connects by itself, no matter which program you open first. If it ever doesn't, click “Connect to smartphone” again and it will reconnect.
+以後は、CSP と Halo のどちらを先に開いても自動で接続します。もし接続されないときは、もう一度「スマートフォンを接続」をクリックしてください。
+이후에는 CSP와 Halo 중 무엇을 먼저 열어도 자동으로 연결됩니다. 연결되지 않으면 “스마트폰 접속”을 한 번 더 누르세요.
+Después se conecta solo, da igual qué programa abras primero. Si alguna vez no lo hace, vuelve a hacer clic en «Conectar a smartphone».
+Ensuite, la connexion est automatique, quel que soit le programme ouvert en premier. Si elle ne se fait pas, cliquez de nouveau sur « Connecter le smartphone ».
+Danach verbindet sich Halo von selbst, egal welches Programm zuerst startet. Falls nicht, klicke noch einmal auf „Mit Smartphone verbinden“.
+Depois disso a conexão é automática, não importa qual programa você abra primeiro. Se falhar, clique de novo em “Conectar com smartphone”.
+
+认不出二维码时，点上方的“连接”会扫描整个屏幕。CSP 同一时间只接受一个连接，和 TourBox 等软件不能同时使用。
+認不出 QR 碼時，點上方的「連接」會掃描整個螢幕。CSP 同一時間只接受一個連線，和 TourBox 等軟體不能同時使用。
+If the QR code isn't found, click “Connect” above to scan the whole screen. CSP accepts only one connection at a time, so Halo can't be used together with TourBox and similar software.
+QR コードが認識されないときは、上の「接続」をクリックすると画面全体を読み取ります。CSP が同時に受け付ける接続は 1 つだけなので、TourBox などのソフトとは併用できません。
+QR 코드가 인식되지 않으면 위의 “연결”을 눌러 화면 전체를 스캔하세요. CSP는 한 번에 하나의 연결만 받으므로 TourBox 같은 프로그램과 함께 쓸 수 없습니다.
+Si no se detecta el código QR, haz clic en «Conectar» arriba para escanear toda la pantalla. CSP solo acepta una conexión a la vez, así que no se puede usar junto con TourBox o programas similares.
+Si le QR code n'est pas détecté, cliquez sur « Connecter » en haut pour scanner tout l'écran. CSP n'accepte qu'une connexion à la fois : Halo ne peut pas servir en même temps que TourBox ou un logiciel semblable.
+Wird der QR-Code nicht erkannt, scannt „Verbinden“ oben den ganzen Bildschirm. CSP nimmt nur eine Verbindung gleichzeitig an, deshalb geht Halo nicht zusammen mit TourBox und ähnlicher Software.
+Se o código QR não for detectado, clique em “Conectar” acima para ler a tela inteira. O CSP aceita só uma conexão por vez, por isso não dá para usar junto com o TourBox e programas parecidos.
+
+如果在 CSP 里吸取的颜色没有同步过来，请勾选“兼容模式”，再把鼠标停在 CSP 的前景色色块上按 M 键。
+如果在 CSP 裡吸取的顏色沒有同步過來，請勾選「相容模式」，再把滑鼠停在 CSP 的前景色色塊上按 M 鍵。
+If colors you pick in CSP don't show up here, turn on “Compatibility mode”, then point at CSP's main color swatch and press M.
+CSP で吸い取った色が Halo に反映されないときは、「互換モード」をオンにし、CSP のメインカラーの上にマウスを合わせて M キーを押してください。
+CSP에서 추출한 색이 여기에 나타나지 않으면 “호환 모드”를 켜고, CSP의 메인 컬러 위에 마우스를 올린 뒤 M 키를 누르세요.
+Si los colores que tomas en CSP no aparecen aquí, activa «Modo de compatibilidad», apunta al color principal de CSP y pulsa M.
+Si les couleurs prélevées dans CSP n'arrivent pas ici, cochez « Mode de compatibilité », puis pointez la couleur principale de CSP et appuyez sur M.
+Kommen in CSP aufgenommene Farben hier nicht an, schalte den „Kompatibilitätsmodus“ ein, zeige auf die Hauptfarbe von CSP und drücke M.
+Se as cores capturadas no CSP não aparecerem aqui, ative o “Modo de compatibilidade”, aponte para a cor principal do CSP e pressione M.
+
+1. 把鼠标停在绘画软件的标题栏上，按 H 键绑定窗口。
+1. 把滑鼠停在繪畫軟體的標題列上，按 H 鍵綁定視窗。
+1. Point at the title bar of your painting app and press H to link its window.
+1. ペイントソフトのタイトルバーにマウスを合わせ、H キーでウィンドウを登録します。
+1. 그림 프로그램의 제목 표시줄에 마우스를 올리고 H 키를 눌러 창을 등록하세요.
+1. Apunta a la barra de título del programa de dibujo y pulsa H para vincular su ventana.
+1. Pointez la barre de titre du logiciel de dessin et appuyez sur H pour lier sa fenêtre.
+1. Zeige auf die Titelleiste des Malprogramms und drücke H, um das Fenster zu verknüpfen.
+1. Aponte para a barra de título do programa de pintura e pressione H para vincular a janela.
+
+2. 把鼠标停在它的前景色色块上，按 M 键绑定颜色位置。
+2. 把滑鼠停在它的前景色色塊上，按 M 鍵綁定顏色位置。
+2. Point at its foreground color swatch and press M to link the color position.
+2. 描画色の上にマウスを合わせ、M キーで色の位置を登録します。
+2. 전경색 위에 마우스를 올리고 M 키를 눌러 색 위치를 등록하세요.
+2. Apunta a su color de primer plano y pulsa M para vincular la posición del color.
+2. Pointez sa couleur de premier plan et appuyez sur M pour lier la position de la couleur.
+2. Zeige auf das Vordergrundfarbfeld und drücke M, um die Farbposition zu verknüpfen.
+2. Aponte para a cor de primeiro plano e pressione M para vincular a posição da cor.
+
+3. 在绘画软件点击“文件 → 快捷键设置 → 主菜单 → 编辑 → 屏幕拾色”，用“添加快捷键”加入 Ctrl+Shift+Alt+{0}。
+3. 在繪畫軟體點擊「檔案 → 捷徑鍵設定 → 主選單 → 編輯 → 獲取畫面的顏色」，用「追加捷徑」加入 Ctrl+Shift+Alt+{0}。
+3. In the painting app, open “File → Shortcut Settings → Menu commands → Edit → Pick screen color” and use “Add shortcut” to add Ctrl+Shift+Alt+{0}.
+3. ペイントソフトで「ファイル → ショートカットキー設定 → メインメニュー → 編集 → 画面の色を取得」を選び、「ショートカットを追加」で Ctrl+Shift+Alt+{0} を追加します。
+3. 그림 프로그램에서 “파일 → 단축 키 설정 → 메인 메뉴 → 편집 → 화면색 추출”을 고르고 “단축 키 추가”로 Ctrl+Shift+Alt+{0}을(를) 추가하세요.
+3. En el programa de dibujo, abre «Archivo → Ajustes de atajo → Menú principal → Edición → Obtener color de pantalla» y añade Ctrl+Shift+Alt+{0} con «Añadir atajo».
+3. Dans le logiciel de dessin, ouvrez « Fichier → Paramètres de raccourci → Commandes de menu → Édition → Extraire une couleur de l'écran » et ajoutez Ctrl+Shift+Alt+{0} avec « Ajouter un raccourci ».
+3. Öffne im Malprogramm „Datei → Tastaturbefehlseinstellungen → Hauptmenü → Bearbeiten → Bildschirmfarbe aufnehmen“ und füge dort Strg+Umschalt+Alt+{0} als Tastaturbefehl hinzu.
+3. No programa de pintura, abra “Arquivo → Configurações de atalho → Comandos de menu → Editar → Selecionar cor da tela” e adicione Ctrl+Shift+Alt+{0} com “Adicionar atalho”.
+
+按 H、M 之前，先点一下这个设置页的空白处，让 Halo 接收按键。快捷键被占用时，可以在上面换一个辅助键。
+按 H、M 之前，先點一下這個設定頁的空白處，讓 Halo 接收按鍵。快速鍵被佔用時，可以在上面換一個輔助鍵。
+Before pressing H or M, click an empty spot on this settings page so that Halo receives the keys. If the shortcut is already taken, choose another helper key above.
+H や M キーを押す前に、この設定ページの空いている場所をクリックして、Halo がキーを受け取れるようにしてください。ショートカットがすでに使われているときは、上で補助キーを変更してください。
+H나 M 키를 누르기 전에 이 설정 페이지의 빈 곳을 클릭해 Halo가 키를 받게 하세요. 단축키가 이미 사용 중이면 위에서 보조 키를 바꾸세요.
+Antes de pulsar H o M, haz clic en un espacio vacío de esta página para que Halo reciba las teclas. Si el atajo ya está ocupado, elige arriba otra tecla auxiliar.
+Avant d'appuyer sur H ou M, cliquez sur un endroit vide de cette page pour que Halo reçoive les touches. Si le raccourci est déjà pris, choisissez une autre touche auxiliaire ci-dessus.
+Klicke vor H oder M auf eine freie Stelle dieser Seite, damit Halo die Tasten bekommt. Ist das Tastenkürzel schon belegt, wähle oben eine andere Hilfstaste.
+Antes de pressionar H ou M, clique em um espaço vazio desta página para o Halo receber as teclas. Se o atalho já estiver em uso, escolha outra tecla auxiliar acima.
+
+1. 在优动漫里选一个鲜艳的颜色，比如橙色。
+1. 在優動漫裡選一個鮮豔的顏色，比如橙色。
+1. Choose a vivid color in UDM Paint, such as orange.
+1. UDM Paint でオレンジなどの鮮やかな色を選びます。
+1. UDM Paint에서 주황처럼 선명한 색을 고르세요.
+1. Elige un color vivo en UDM Paint, como el naranja.
+1. Choisissez une couleur vive dans UDM Paint, comme l'orange.
+1. Wähle in UDM Paint eine kräftige Farbe, etwa Orange.
+1. Escolha uma cor viva no UDM Paint, como laranja.
+
+2. 点一下这个设置页的空白处，再把鼠标停在优动漫的前景色色块上，按 M 键。
+2. 點一下這個設定頁的空白處，再把滑鼠停在優動漫的前景色色塊上，按 M 鍵。
+2. Click an empty spot on this settings page, then point at the foreground color swatch in UDM Paint and press M.
+2. この設定ページの空いている場所をクリックしてから、UDM Paint の描画色の上にマウスを合わせて M キーを押します。
+2. 이 설정 페이지의 빈 곳을 클릭한 뒤 UDM Paint의 전경색 위에 마우스를 올리고 M 키를 누르세요.
+2. Haz clic en un espacio vacío de esta página, apunta al color de primer plano en UDM Paint y pulsa M.
+2. Cliquez sur un endroit vide de cette page, puis pointez la couleur de premier plan dans UDM Paint et appuyez sur M.
+2. Klicke auf eine freie Stelle dieser Seite, zeige dann in UDM Paint auf das Vordergrundfarbfeld und drücke M.
+2. Clique em um espaço vazio desta página, aponte para a cor de primeiro plano no UDM Paint e pressione M.
+
+如果提示找到多个位置，换一个鲜艳的颜色再按一次。优动漫自己的色轮不会跟着变化，以取色器为准。
+如果提示找到多個位置，換一個鮮豔的顏色再按一次。優動漫自己的色輪不會跟著變化，以取色器為準。
+If several places are found, choose another vivid color and press M again. UDM Paint's own color wheel won't follow; go by the color in Halo.
+複数の候補が見つかったときは、別の鮮やかな色を選んでもう一度押してください。UDM Paint 自体のカラーサークルは動きません。Halo の表示が正しい色です。
+여러 위치를 찾았다고 나오면 다른 선명한 색을 고르고 다시 누르세요. UDM Paint의 색상환은 따라 움직이지 않으므로 Halo의 색을 기준으로 하세요.
+Si se encuentran varias ubicaciones, elige otro color vivo y pulsa M de nuevo. El círculo de color de UDM Paint no cambia; guíate por Halo.
+Si plusieurs emplacements sont trouvés, choisissez une autre couleur vive et appuyez de nouveau sur M. Le cercle chromatique d'UDM Paint ne bouge pas ; fiez-vous à Halo.
+Werden mehrere Stellen gefunden, wähle eine andere kräftige Farbe und drücke erneut M. Der Farbkreis von UDM Paint bewegt sich nicht mit; maßgeblich ist Halo.
+Se várias posições forem encontradas, escolha outra cor viva e pressione M de novo. O círculo de cores do UDM Paint não acompanha; siga a cor do Halo.
+
+1. 在 SAI 里选一个鲜艳的颜色，比如橙色。
+1. 在 SAI 裡選一個鮮豔的顏色，比如橙色。
+1. Choose a vivid color in SAI, such as orange.
+1. SAI でオレンジなどの鮮やかな色を選びます。
+1. SAI에서 주황처럼 선명한 색을 고르세요.
+1. Elige un color vivo en SAI, como el naranja.
+1. Choisissez une couleur vive dans SAI, comme l'orange.
+1. Wähle in SAI eine kräftige Farbe, etwa Orange.
+1. Escolha uma cor viva no SAI, como laranja.
+
+2. 点一下这个设置页的空白处，再把鼠标停在 SAI 的前景色色块上，按 M 键。
+2. 點一下這個設定頁的空白處，再把滑鼠停在 SAI 的前景色色塊上，按 M 鍵。
+2. Click an empty spot on this settings page, then point at the foreground color swatch in SAI and press M.
+2. この設定ページの空いている場所をクリックしてから、SAI の描画色の上にマウスを合わせて M キーを押します。
+2. 이 설정 페이지의 빈 곳을 클릭한 뒤 SAI의 전경색 위에 마우스를 올리고 M 키를 누르세요.
+2. Haz clic en un espacio vacío de esta página, apunta al color de primer plano en SAI y pulsa M.
+2. Cliquez sur un endroit vide de cette page, puis pointez la couleur de premier plan dans SAI et appuyez sur M.
+2. Klicke auf eine freie Stelle dieser Seite, zeige dann in SAI auf das Vordergrundfarbfeld und drücke M.
+2. Clique em um espaço vazio desta página, aponte para a cor de primeiro plano no SAI e pressione M.
+
+如果提示找到多个位置，换一个鲜艳的颜色再按一次。更新 SAI 之后需要重新绑定。
+如果提示找到多個位置，換一個鮮豔的顏色再按一次。更新 SAI 之後需要重新綁定。
+If several places are found, choose another vivid color and press M again. After updating SAI you need to link it again.
+複数の候補が見つかったときは、別の鮮やかな色を選んでもう一度押してください。SAI を更新したあとは登録し直す必要があります。
+여러 위치를 찾았다고 나오면 다른 선명한 색을 고르고 다시 누르세요. SAI를 업데이트한 뒤에는 다시 등록해야 합니다.
+Si se encuentran varias ubicaciones, elige otro color vivo y pulsa M de nuevo. Tras actualizar SAI hay que vincularlo otra vez.
+Si plusieurs emplacements sont trouvés, choisissez une autre couleur vive et appuyez de nouveau sur M. Après une mise à jour de SAI, il faut refaire le lien.
+Werden mehrere Stellen gefunden, wähle eine andere kräftige Farbe und drücke erneut M. Nach einem Update von SAI muss neu verknüpft werden.
+Se várias posições forem encontradas, escolha outra cor viva e pressione M de novo. Depois de atualizar o SAI é preciso vincular outra vez.
+
+前景色色块会立刻变化，SAI 自己色轮上的圆圈不会跟着移动。
+前景色色塊會立刻變化，SAI 自己色輪上的圓圈不會跟著移動。
+The foreground color swatch changes right away; the marker on SAI's own color wheel doesn't move.
+描画色はすぐに変わりますが、SAI 自体のカラーサークルの丸印は動きません。
+전경색은 바로 바뀌지만 SAI 색상환의 표시는 움직이지 않습니다.
+El color de primer plano cambia al instante; el marcador del círculo de color de SAI no se mueve.
+La couleur de premier plan change aussitôt ; le repère sur le cercle chromatique de SAI ne bouge pas.
+Das Vordergrundfarbfeld ändert sich sofort; die Markierung im Farbkreis von SAI bewegt sich nicht mit.
+A cor de primeiro plano muda na hora; o marcador no círculo de cores do SAI não se move.
+
+打开 Photoshop 就会自动连接，不需要设置。
+打開 Photoshop 就會自動連接，不需要設定。
+Halo connects as soon as Photoshop is open. No setup needed.
+Photoshop を開くと自動で接続します。設定は不要です。
+Photoshop을 열면 자동으로 연결됩니다. 설정은 필요 없습니다.
+Se conecta solo al abrir Photoshop. No hay que configurar nada.
+La connexion se fait dès que Photoshop est ouvert, sans réglage.
+Halo verbindet sich, sobald Photoshop offen ist. Einrichten ist nicht nötig.
+A conexão é automática quando o Photoshop está aberto. Não precisa configurar nada.
+
+如果 Photoshop 以管理员身份运行，取色器也需要以管理员身份运行。
+如果 Photoshop 以系統管理員身分執行，取色器也需要以系統管理員身分執行。
+If Photoshop runs as administrator, Halo has to run as administrator too.
+Photoshop を管理者として実行している場合は、Halo も管理者として実行してください。
+Photoshop을 관리자 권한으로 실행한다면 Halo도 관리자 권한으로 실행해야 합니다.
+Si Photoshop se ejecuta como administrador, Halo también debe hacerlo.
+Si Photoshop est lancé en administrateur, Halo doit l'être aussi.
+Läuft Photoshop als Administrator, muss auch Halo als Administrator laufen.
+Se o Photoshop roda como administrador, o Halo também precisa rodar.
+
+点击标题栏的四格按钮展开或收起，展开时窗口会加高，收起后恢复原来的大小。拖动面板上方的短横线可以调整高度。
+點擊標題列的四格按鈕展開或收起，展開時視窗會加高，收起後恢復原來的大小。拖曳面板上方的短橫線可以調整高度。
+Click the four-square button in the title bar to show or hide the panel. The window grows to make room and returns to its old size afterwards. Drag the short line above the panel to change its height.
+タイトルバーの 4 つの四角のボタンで開閉します。開くとウィンドウが縦に伸び、閉じると元の大きさに戻ります。パネルの上の短い線をドラッグすると高さを変えられます。
+제목 표시줄의 네모 네 개 버튼으로 펼치거나 접습니다. 펼치면 창이 길어지고 접으면 원래 크기로 돌아갑니다. 패널 위쪽의 짧은 선을 끌면 높이를 바꿀 수 있습니다.
+Haz clic en el botón de cuatro cuadros de la barra de título para mostrar u ocultar el panel. La ventana crece al abrirlo y luego recupera su tamaño. Arrastra la línea corta sobre el panel para cambiar su altura.
+Le bouton à quatre carrés de la barre de titre ouvre ou ferme le panneau. La fenêtre s'agrandit, puis reprend sa taille d'origine. Faites glisser le petit trait au-dessus du panneau pour régler sa hauteur.
+Der Knopf mit den vier Quadraten in der Titelleiste blendet das Bedienfeld ein oder aus. Das Fenster wird dafür höher und danach wieder so groß wie vorher. Am kurzen Strich über dem Bedienfeld lässt sich die Höhe ziehen.
+O botão de quatro quadrados na barra de título abre ou fecha o painel. A janela cresce ao abrir e depois volta ao tamanho anterior. Arraste a linha curta acima do painel para mudar a altura.
+
+点击色块使用颜色，拖动色块调整顺序，右键可以改名、替换或删除。删错了可以马上点“撤销”。
+點擊色塊使用顏色，拖曳色塊調整順序，右鍵可以改名、替換或刪除。刪錯了可以馬上點「復原」。
+Click a swatch to use it, drag to reorder, right-click to rename, replace or delete it. Deleted the wrong one? Click “Undo” right away.
+色をクリックすると使え、ドラッグで並べ替え、右クリックで名前の変更・置き換え・削除ができます。間違えて消したときは、すぐに「元に戻す」をクリックしてください。
+색을 클릭하면 사용하고, 끌면 순서를 바꾸고, 오른쪽 클릭으로 이름을 바꾸거나 교체·삭제할 수 있습니다. 잘못 지웠다면 바로 “실행 취소”를 누르세요.
+Haz clic en una muestra para usarla, arrástrala para ordenarla y haz clic derecho para cambiarle el nombre, reemplazarla o eliminarla. Si te equivocas, pulsa «Deshacer» enseguida.
+Cliquez sur une couleur pour l'utiliser, faites-la glisser pour la déplacer, clic droit pour la renommer, la remplacer ou la supprimer. En cas d'erreur, cliquez aussitôt sur « Annuler ».
+Ein Klick übernimmt eine Farbe, Ziehen sortiert um, ein Rechtsklick bietet Umbenennen, Ersetzen und Löschen. Etwas Falsches gelöscht? Gleich auf „Rückgängig“ klicken.
+Clique em uma cor para usá-la, arraste para reordenar e clique com o botão direito para renomear, substituir ou excluir. Se errar, clique logo em “Desfazer”.
+
+“油彩”和“水彩”是调色盘：选一支颜料直接涂抹，颜色会像真的颜料那样混合，例如蓝加黄变成绿。在混好的地方点右键，就能把颜色吸过来用。
+「油彩」和「水彩」是調色盤：選一支顏料直接塗抹，顏色會像真的顏料那樣混合，例如藍加黃變成綠。在混好的地方按右鍵，就能把顏色吸過來用。
+“Oil” and “Watercolor” are mixing trays: choose a paint and brush it on. Colors mix like real paint, so blue and yellow make green. Right-click a mixed spot to use that color.
+「油彩」と「水彩」は絵の具のパレットです。絵の具を選んで塗ると、青と黄で緑になるように、本物の絵の具のように混ざります。混ざった場所を右クリックすると、その色を使えます。
+“유화”와 “수채”는 물감 팔레트입니다. 물감을 골라 칠하면 파랑과 노랑이 초록이 되듯 진짜 물감처럼 섞입니다. 섞인 곳을 오른쪽 클릭하면 그 색을 쓸 수 있습니다.
+«Óleo» y «Acuarela» son paletas de mezcla: elige una pintura y extiéndela. Los colores se mezclan como los de verdad: azul y amarillo dan verde. Haz clic derecho en la mezcla para usar ese color.
+« Huile » et « Aquarelle » sont des palettes de mélange : choisissez une peinture et étalez-la. Les couleurs se mélangent comme de vraies peintures : bleu et jaune donnent du vert. Un clic droit sur le mélange reprend sa couleur.
+„Öl“ und „Aquarell“ sind Mischpaletten: Farbe wählen und auftragen. Die Farben mischen sich wie echte, Blau und Gelb ergeben Grün. Ein Rechtsklick auf die Mischung übernimmt ihre Farbe.
+“Óleo” e “Aquarela” são paletas de mistura: escolha uma tinta e pinte. As cores se misturam como tinta de verdade: azul e amarelo dão verde. Clique com o botão direito na mistura para usar aquela cor.
+
+笔上的颜料会越画越少，抬起再下笔就会重新蘸满。油彩的调色刀刮过去会先拖出一道道色丝，多搅几圈才会均匀；水彩把水量调低会有飞白，半干时点上清水会推出水花。数位笔压得轻，笔触就细。
+筆上的顏料會越畫越少，抬起再下筆就會重新蘸滿。油彩的調色刀刮過去會先拖出一道道色絲，多攪幾圈才會均勻；水彩把水量調低會有飛白，半乾時點上清水會推出水花。數位筆壓得輕，筆觸就細。
+Paint runs out as you stroke; lift the brush to reload it. In oil, the knife first drags out streaks and needs a few turns to mix them evenly. In watercolor, less water gives a dry-brush look, and clean water on a half-dry wash makes blooms. With a pen, press lightly for thin strokes.
+塗るほど筆の絵の具は減り、筆を離すとまた含ませた状態に戻ります。油彩のナイフは最初は色の筋を引き、何度か練ると均一になります。水彩は水を減らすとかすれ、半乾きのところに水筆を置くとにじみの模様ができます。ペンは軽く当てると線が細くなります。
+칠할수록 붓의 물감이 줄고, 붓을 떼면 다시 채워집니다. 유화 나이프는 처음에는 색 줄무늬를 끌어내고 여러 번 저어야 고르게 섞입니다. 수채는 물을 줄이면 마른 붓 느낌이 나고, 반쯤 말랐을 때 맑은 물을 찍으면 물꽃이 생깁니다. 펜은 살짝 누르면 선이 가늘어집니다.
+La pintura se va gastando al pintar; levanta el pincel para recargarlo. En óleo, la espátula deja primero vetas y necesita varias vueltas para mezclar del todo. En acuarela, con poca agua el trazo queda seco, y el agua limpia sobre una zona medio seca forma flores. Con lápiz óptico, menos presión da trazos finos.
+La peinture s'épuise au fil du trait ; levez le pinceau pour le recharger. À l'huile, le couteau étire d'abord des filets de couleur et il faut plusieurs tours pour les fondre. À l'aquarelle, peu d'eau donne un trait sec, et de l'eau claire sur un lavis à moitié sec crée des auréoles. Au stylet, une pression légère affine le trait.
+Beim Malen geht die Farbe aus; nach dem Absetzen ist der Pinsel wieder voll. Bei Öl zieht das Messer zuerst Schlieren, erst nach einigen Runden ist alles gleichmäßig. Bei Aquarell wirkt der Strich mit wenig Wasser trocken, und klares Wasser auf halb trockener Farbe gibt Blüten. Mit dem Stift werden Striche bei leichtem Druck dünn.
+A tinta acaba conforme você pinta; levante o pincel para recarregar. No óleo, a espátula primeiro puxa riscos de cor e precisa de algumas voltas para misturar tudo. Na aquarela, pouca água deixa o traço seco, e água limpa numa área meio seca forma manchas. Com caneta, pouca pressão dá traços finos.
+
+用 Halo 选颜色时，键盘一直留给绘画软件，选完可以直接按 Ctrl+S 保存、B 换画笔。
+用 Halo 選顏色時，鍵盤一直留給繪畫軟體，選完可以直接按 Ctrl+S 儲存、B 換畫筆。
+While you pick colors in Halo, the keyboard stays with the painting app, so Ctrl+S to save or B for the brush work right away.
+Halo で色を選んでいる間も、キーボードはペイントソフトのままです。そのまま Ctrl+S で保存したり、B でブラシに切り替えたりできます。
+Halo에서 색을 고르는 동안에도 키보드는 그림 프로그램에 남아 있어, 바로 Ctrl+S로 저장하거나 B로 브러시를 바꿀 수 있습니다.
+Mientras eliges colores en Halo, el teclado sigue en el programa de dibujo: Ctrl+S para guardar o B para el pincel funcionan al momento.
+Pendant que vous choisissez une couleur dans Halo, le clavier reste au logiciel de dessin : Ctrl+S pour enregistrer ou B pour le pinceau marchent tout de suite.
+Während du in Halo Farben wählst, bleibt die Tastatur beim Malprogramm: Strg+S zum Speichern oder B für den Pinsel wirken sofort.
+Enquanto você escolhe cores no Halo, o teclado continua com o programa de pintura: Ctrl+S para salvar ou B para o pincel funcionam na hora.
+
+想用下面这些键调整颜色，先点一下 Halo 的标题栏；这时按 Halo 用不到的键，会自动转交给绘画软件。嵌入时请改用“全局快捷键”。
+想用下面這些鍵調整顏色，先點一下 Halo 的標題列；這時按 Halo 用不到的鍵，會自動轉交給繪畫軟體。嵌入時請改用「全域快速鍵」。
+To adjust the color with the keys below, click Halo's title bar first. Keys that Halo doesn't use are then passed on to the painting app. While embedded, use “Global shortcuts” instead.
+下のキーで色を調整するには、先に Halo のタイトルバーをクリックします。そのとき Halo が使わないキーは、自動的にペイントソフトへ渡されます。埋め込み中は「グローバルショートカット」を使ってください。
+아래 키로 색을 조절하려면 먼저 Halo의 제목 표시줄을 클릭하세요. 이때 Halo가 쓰지 않는 키는 그림 프로그램으로 자동 전달됩니다. 내장 상태에서는 “전역 단축키”를 쓰세요.
+Para ajustar el color con estas teclas, haz clic antes en la barra de título de Halo. Las teclas que Halo no usa pasan al programa de dibujo. Si está incrustado, usa «Atajos globales».
+Pour régler la couleur avec les touches ci-dessous, cliquez d'abord sur la barre de titre de Halo. Les touches que Halo n'utilise pas sont transmises au logiciel de dessin. En mode intégré, utilisez « Raccourcis globaux ».
+Um die Farbe mit den folgenden Tasten zu ändern, klicke zuerst auf die Titelleiste von Halo. Tasten, die Halo nicht braucht, gehen dann an das Malprogramm. Eingebettet bitte „Globale Tastenkürzel“ verwenden.
+Para ajustar a cor com as teclas abaixo, clique antes na barra de título do Halo. As teclas que o Halo não usa são repassadas ao programa de pintura. Quando encaixado, use “Atalhos globais”.
+
+降低 / 提高亮度
+降低 / 提高亮度
+Lower / raise lightness
+明度を下げる／上げる
+명도 낮추기 / 높이기
+Bajar / subir la luminosidad
+Baisser / augmenter la luminosité
+Helligkeit verringern / erhöhen
+Reduzir / aumentar a luminosidade
+
+降低 / 提高彩度
+降低 / 提高彩度
+Lower / raise chroma
+彩度を下げる／上げる
+채도 낮추기 / 높이기
+Bajar / subir el croma
+Baisser / augmenter le chroma
+Chroma verringern / erhöhen
+Reduzir / aumentar o croma
+
+转动色相
+轉動色相
+Turn the hue
+色相を回す
+색상 돌리기
+Girar el matiz
+Tourner la teinte
+Farbton drehen
+Girar o matiz
+
+选择取色面板
+選擇取色面板
+Select a color picker
+カラーピッカーを選ぶ
+색 선택 패널 고르기
+Elegir un selector de color
+Choisir un sélecteur
+Farbwähler auswählen
+Escolher um seletor de cor
+
+选择亮度 / 彩度 / 色相滑动条
+選擇亮度 / 彩度 / 色相滑桿
+Select the lightness / chroma / hue slider
+明度／彩度／色相のスライダーを選ぶ
+명도 / 채도 / 색상 슬라이더 고르기
+Elegir el deslizador de luminosidad / croma / matiz
+Choisir le curseur de luminosité / chroma / teinte
+Regler für Helligkeit / Chroma / Farbton auswählen
+Escolher o controle de luminosidade / croma / matiz
+
+切换到下一个，加 Shift 反向
+切換到下一個，加 Shift 反向
+Go to the next one; with Shift, to the previous
+次へ切り替え。Shift を押すと逆順
+다음으로 전환, Shift를 더하면 반대로
+Pasar al siguiente; con Mayús, al anterior
+Passer au suivant ; avec Maj, au précédent
+Zum nächsten wechseln, mit Umschalt zurück
+Ir para o próximo; com Shift, para o anterior
+
+方向键
+方向鍵
+Arrows
+矢印キー
+방향키
+Flechas
+Flèches
+Pfeile
+Setas
+
+调整选中的面板或滑动条
+調整選中的面板或滑桿
+Adjust the selected picker or slider
+選んだピッカーやスライダーを調整
+고른 패널이나 슬라이더 조절
+Ajustar el selector o deslizador elegido
+Régler le sélecteur ou curseur choisi
+Ausgewählten Farbwähler oder Regler anpassen
+Ajustar o seletor ou controle escolhido
+
+绑定鼠标下的窗口（通用模式）
+綁定滑鼠下的視窗（通用模式）
+Link the window under the mouse (universal mode)
+マウスの下のウィンドウを登録（汎用モード）
+마우스 아래 창 등록 (범용 모드)
+Vincular la ventana bajo el ratón (modo universal)
+Lier la fenêtre sous la souris (mode universel)
+Fenster unter der Maus verknüpfen (Universalmodus)
+Vincular a janela sob o mouse (modo universal)
+
+绑定鼠标下的前景色色块
+綁定滑鼠下的前景色色塊
+Link the foreground color swatch under the mouse
+マウスの下の描画色を登録
+마우스 아래 전경색 등록
+Vincular el color de primer plano bajo el ratón
+Lier la couleur de premier plan sous la souris
+Vordergrundfarbfeld unter der Maus verknüpfen
+Vincular a cor de primeiro plano sob o mouse
+
+关闭设置
+關閉設定
+Close settings
+設定を閉じる
+설정 닫기
+Cerrar los ajustes
+Fermer les réglages
+Einstellungen schließen
+Fechar as configurações
+
+~互补色
+互補色
+Opposite
+補色
+보색
+Opuesto
+Opposée
+Komplement
+Oposta
+
+~更灰
+更灰
+Grayer
+鈍く
+탁하게
+Más gris
+Plus gris
+Grauer
+Mais cinza
+
+~存入色板
+存入色板
+Save
+保存
+저장
+Guardar
+Ajouter
+Speichern
+Salvar
+
+~复制色值
+複製色值
+Copy HEX
+コピー
+복사
+Copiar HEX
+Copier HEX
+Kopieren
+Copiar HEX
+
+~油彩混合
+油彩混合
+Oil
+油彩
+유화
+Óleo
+Huile
+Öl
+Óleo
+
+~水彩混合
+水彩混合
+Watercolor
+水彩
+수채
+Acuarela
+Aquarelle
+Aquarell
+Aquarela
+
+~导入色板
+匯入色板
+Import
+読み込み
+가져오기
+Importar
+Importer
+Import
+Importar
+
+~导出色板
+匯出色板
+Export
+書き出し
+내보내기
+Exportar
+Exporter
+Export
+Exportar
+
+~黑白滤镜
+黑白濾鏡
+Grayscale
+白黒
+흑백
+Grises
+Gris
+Graustufen
+Cinza
+
+~显示隐藏
+顯示隱藏
+Show/hide
+表示切替
+창 표시
+Ver/ocultar
+Masquer
+Ein/aus
+Mostrar
+
+~自动隐藏
+自動隱藏
+Auto-hide
+自動収納
+자동숨김
+Autoocultar
+Masq. auto
+Auto-aus
+Auto-ocultar
+
+~设置
+設定
+Settings
+設定
+설정
+Ajustes
+Réglages
+Optionen
+Ajustes
+
+~下方面板
+下方面板
+Panel
+パネル
+패널
+Panel
+Panneau
+Panel
+Painel
+
+~简化界面
+簡化介面
+Simple
+シンプル
+간단히
+Simple
+Simple
+Einfach
+Simples
+
+~仅滑动条
+僅滑桿
+Sliders
+バーのみ
+슬라이더
+Barras
+Curseurs
+Regler
+Barras
+
+~纵向排列
+直向排列
+Vertical
+縦並び
+세로
+Vertical
+Vertical
+Vertikal
+Vertical
+
+~色轮
+色輪
+Wheel
+色相環
+색상환
+Círculo
+Cercle
+Farbkreis
+Círculo
+
+~色轮跟随
+色輪跟隨
+Live wheel
+環を連動
+색 연동
+Dinámico
+Dynamique
+Dynamisch
+Dinâmico
+
+~深色模式
+深色模式
+Dark
+ダーク
+어둡게
+Oscuro
+Sombre
+Dunkel
+Escuro
+
+~方形窗口
+方形視窗
+Square
+正方形
+정사각형
+Cuadrada
+Carrée
+Quadrat
+Quadrada
+
+~贴边隐藏
+貼邊隱藏
+Edge hide
+端に隠す
+가장자리
+Al borde
+Au bord
+Am Rand
+Na borda
+
+~全局按键
+全域按鍵
+Global keys
+全体キー
+전역 키
+Globales
+Globaux
+Global
+Globais
+
+~重新连接
+重新連線
+Reconnect
+再接続
+재연결
+Reconectar
+Reconnecter
+Verbinden
+Reconectar
+
+~兼容模式
+相容模式
+Compatible
+互換
+호환
+Compatible
+Compatible
+Kompatibel
+Compatível
+
+~通用模式
+通用模式
+Universal
+汎用
+범용
+Universal
+Universel
+Universal
+Universal
+
+~优动漫
+優動漫
+UDM
+UDM
+UDM
+UDM
+UDM
+UDM
+UDM

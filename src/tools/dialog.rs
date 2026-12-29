@@ -1,31 +1,44 @@
 //! 自己繪製的對話框：配色與取色器一致，用來錄製快捷鍵與顯示提示。
 
-use super::{icon, key_label, mod_labels, to_text, usable};
-use crate::win::wide;
+use super::{canvas::{Canvas, Theme}, icon, keys::{key_label, mod_labels, Combo}};
+use crate::{lang::{self, Lang}, win::{held, wide, Window}};
 use std::{cell::RefCell, mem, ptr};
 use windows_sys::Win32::{
     Foundation::*, Graphics::{Dwm::DwmSetWindowAttribute, Gdi::*}, System::LibraryLoader::GetModuleHandleW,
     UI::{Controls::WM_MOUSELEAVE, HiDpi::GetDpiForSystem, Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
 
-const W: i32 = 340;
 const PAD: i32 = 18;
-const HINT: &str = "直接在键盘上按下想用的组合键";
 const MODS: [(u32, &str); 4] = [(MOD_CONTROL, "Ctrl"), (MOD_ALT, "Alt"), (MOD_SHIFT, "Shift"), (MOD_WIN, "Win")];
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Hit { Close, Mod(u32), Ok, Cancel }
+pub enum Hit { Close, Mod(u32), Ok, Cancel, Clear }
 
 type Check = Box<dyn Fn(&str) -> Result<(), String>>;
+
+/// 中文以外的句子比較長：視窗寬一點，下面的提示可以寫兩行。
+fn width() -> i32 {
+    if lines() == 1 { 340 } else { 410 }
+}
+fn lines() -> i32 {
+    if matches!(lang::now(), Lang::Hans | Lang::Hant) { 1 } else { 2 }
+}
 
 pub struct Dialog {
     title: String,
     /// 提示框的內文；錄製快捷鍵時為 None
     body: Option<String>,
-    mods: u32,
-    key: u32,
+    combo: Combo,
+    /// 原本就有快捷鍵，可以清除
+    old: bool,
+    /// 錄的是按鈕要代按的鍵：單獨一個字母也可以，但不能兩個鍵一起
+    single: bool,
+    /// 正按著的普通鍵，用來認出「兩個鍵一起按」
+    pressed: Vec<u32>,
     /// 正按著的修飾鍵；放開前還沒按其他鍵時，畫面先顯示它們
     held: u32,
+    /// 用按鈕點亮的修飾鍵；一直算數，直到再點一次
+    latched: u32,
     recorded: bool,
     error: String,
     check: Check,
@@ -37,35 +50,38 @@ pub struct Dialog {
     done: Option<bool>,
 }
 
-struct Theme { bg: u8, raised: u8, hover: u8, edge: u8, text: u8, strong: u8, muted: u8, deep: u8, warn: [u8; 3] }
-
 impl Dialog {
-    pub fn hotkey(title: &str, (mods, key): (u32, u32), dark: bool, check: Check) -> Self {
-        Self { title: title.into(), body: None, mods, key, held: 0, recorded: false, error: String::new(), check, hover: None, down: None, dark, dpi: 96, body_h: 0, done: None }
+    pub fn hotkey(title: &str, combo: Combo, dark: bool, check: Check) -> Self {
+        Self { title: title.into(), body: None, combo, old: combo.key != 0, single: false, pressed: vec![], held: 0, latched: 0, recorded: false, error: String::new(), check, hover: None, down: None, dark, dpi: 96, body_h: 0, done: None }
     }
 
     pub fn message(text: &str, dark: bool) -> Self {
-        Self { body: Some(text.into()), ..Self::hotkey("Halo 提示", (0, 0), dark, Box::new(|_| Ok(()))) }
+        Self { body: Some(text.into()), ..Self::hotkey(tr!("Halo 提示"), Combo::default(), dark, Box::new(|_| Ok(()))) }
     }
 
-    fn theme(&self) -> Theme {
-        if self.dark {
-            Theme { bg: 32, raised: 50, hover: 66, edge: 74, text: 206, strong: 244, muted: 150, deep: 22, warn: [226, 176, 104] }
-        } else {
-            Theme { bg: 236, raised: 218, hover: 204, edge: 176, text: 52, strong: 12, muted: 96, deep: 250, warn: [140, 82, 10] }
-        }
+    /// 錄製快捷欄按鈕要代按的鍵。
+    pub fn button(dark: bool, check: Check) -> Self {
+        Self { single: true, ..Self::hotkey(tr!("录制按键"), Combo::default(), dark, check) }
+    }
+
+    fn hint(&self) -> &'static str {
+        if self.single { tr!("按下这个按钮要代替的键，例如 Ctrl+Z 或 B") } else { tr!("直接按下组合键，也可以同时按住两个普通键") }
     }
 
     fn height(&self) -> i32 {
-        if self.body.is_some() { 48 + self.body_h + 20 + 32 + PAD } else { 262 }
+        if self.body.is_some() { 48 + self.body_h + 20 + 32 + PAD } else { 246 + 16 * lines() }
     }
 
     fn areas(&self) -> Vec<(Hit, [i32; 4])> {
+        let w = width();
         let y = self.height() - PAD - 32;
-        let mut a = vec![(Hit::Close, [W - 40, 6, 32, 28]), (Hit::Ok, [W - PAD - 88, y, 88, 32])];
+        let mut a = vec![(Hit::Close, [w - 40, 6, 32, 28]), (Hit::Ok, [w - PAD - 88, y, 88, 32])];
         if self.body.is_none() {
-            a.push((Hit::Cancel, [W - PAD - 88 * 2 - 8, y, 88, 32]));
-            let w = (W - 2 * PAD - 3 * 8) / 4;
+            a.push((Hit::Cancel, [w - PAD - 88 * 2 - 8, y, 88, 32]));
+            if self.old {
+                a.push((Hit::Clear, [PAD, y, 80, 32]));
+            }
+            let w = (w - 2 * PAD - 3 * 8) / 4;
             a.extend(MODS.iter().enumerate().map(|(i, m)| (Hit::Mod(m.0), [PAD + i as i32 * (w + 8), 146, w, 30])));
         }
         a
@@ -77,26 +93,34 @@ impl Dialog {
     }
 
     fn ready(&self) -> bool {
-        self.body.is_some() || usable(self.mods, self.key)
+        self.body.is_some() || self.combo.usable() || self.single && self.combo.key != 0
     }
 
     pub fn press(&mut self, h: Hit) {
         match h {
             Hit::Close | Hit::Cancel => self.done = Some(false),
             Hit::Mod(m) => {
-                self.mods ^= m;
+                self.combo.mods ^= m;
+                self.latched = self.latched & !m | self.combo.mods & m;
                 self.error.clear();
             }
             Hit::Ok if self.body.is_some() => self.done = Some(true),
-            Hit::Ok if self.ready() => match (self.check)(&to_text(self.mods, self.key)) {
+            Hit::Ok if self.ready() => match (self.check)(&self.combo.to_text()) {
                 Ok(()) => self.done = Some(true),
                 Err(e) => self.error = e,
             },
             Hit::Ok => {}
+            // 空白表示不要快捷鍵
+            Hit::Clear => match (self.check)("") {
+                Ok(()) => self.done = Some(true),
+                Err(e) => self.error = e,
+            },
         }
     }
 
     pub fn key(&mut self, vk: u32, held: u32, down: bool) {
+        let repeat = self.pressed.contains(&vk);
+        self.pressed.retain(|k| *k != vk);
         if held == 0 {
             self.recorded = false;
         }
@@ -113,39 +137,47 @@ impl Dialog {
             _ => {}
         }
         if key_label(vk).is_some() {
-            (self.mods, self.key, self.recorded) = (held, vk, true);
+            self.pressed.push(vk);
+            if repeat {
+                return;
+            }
+            let mods = held | self.latched;
+            self.combo = match self.pressed[..] {
+                // 前一個鍵還沒放開：兩個鍵一起按
+                [first, _] if !self.single => Combo { mods, key: first, also: vk },
+                _ => Combo::new(mods, vk),
+            };
+            self.recorded = true;
             self.error.clear();
         } else {
-            self.error = "这个键不能用作快捷键，请换一个".into();
+            self.error = tr!("这个键不能用作快捷键，请换一个").into();
         }
     }
 
     /// 欄位裡要顯示的鍵帽，以及是否還在等主按鍵。
     fn caps(&self) -> (Vec<&'static str>, bool) {
         if self.held != 0 && !self.recorded {
-            return (mod_labels(self.held), true);
+            return (mod_labels(self.held | self.latched), true);
         }
-        let mut v = mod_labels(self.mods);
-        v.extend(key_label(self.key));
-        (v, self.key == 0)
+        (self.combo.labels(), self.combo.key == 0)
     }
 
     fn status(&self) -> (&str, bool) {
         if !self.error.is_empty() {
             (&self.error, true)
-        } else if self.key != 0 && !self.ready() {
-            ("单独一个键会影响打字，请加上 Ctrl 或 Alt", true)
+        } else if self.combo.key != 0 && !self.ready() {
+            (tr!("单独一个键会影响打字，请加 Ctrl 或同时按两个键"), true)
         } else {
-            ("Win 键请用上面的按钮选择", false)
+            (tr!("Win 键请用上面的按钮选择"), false)
         }
     }
 
     fn paint(&self, c: &mut Canvas) {
-        let t = self.theme();
+        let (t, w) = (Theme::of(self.dark), width());
         let g = |v: u8| [v; 3];
         c.fill(g(t.bg));
         c.ring(PAD, 12, 16);
-        c.text(&self.title, [PAD + 24, 0, W - 90, 40], 14, true, g(t.strong), DT_LEFT);
+        c.text(&self.title, [PAD + 24, 0, w - 90, 40], 14, true, g(t.strong), DT_LEFT);
         for (hit, r) in self.areas() {
             let hot = self.hover == Some(hit);
             let sunk = hot && self.down == Some(hit);
@@ -157,8 +189,8 @@ impl Dialog {
                     c.cross(r, g(if hot { t.strong } else { t.muted }));
                 }
                 Hit::Mod(m) => {
-                    let on = self.mods & m != 0;
-                    let fill = if on { if self.dark { 96 } else { 172 } } else if hot { t.hover } else { t.raised };
+                    let on = self.combo.mods & m != 0;
+                    let fill = if on { t.on } else if hot { t.hover } else { t.raised };
                     c.rounded(r, 6, g(fill), on.then_some(g(t.muted)));
                     let label = MODS.iter().find(|x| x.0 == m).unwrap().1;
                     c.text(label, r, 13, false, g(if on { t.strong } else { t.text }), DT_CENTER);
@@ -170,24 +202,24 @@ impl Dialog {
                         (_, false) => (if sunk { 80 } else if hot { 28 } else { 52 }, 250),
                     };
                     c.rounded(r, 6, g(fill), None);
-                    c.text("确定", r, 14, true, g(ink), DT_CENTER);
+                    c.text(tr!("确定"), r, 14, true, g(ink), DT_CENTER);
                 }
-                Hit::Cancel => {
+                Hit::Cancel | Hit::Clear => {
                     c.rounded(r, 6, g(if hot && !sunk { t.hover } else { t.raised }), None);
-                    c.text("取消", r, 14, false, g(t.text), DT_CENTER);
+                    c.text(if hit == Hit::Clear { tr!("清除") } else { tr!("取消") }, r, 14, false, g(t.text), DT_CENTER);
                 }
             }
         }
         if let Some(b) = &self.body {
-            c.paragraph(b, [PAD, 48, W - 2 * PAD, self.body_h], g(t.text));
+            c.paragraph(b, [PAD, 48, w - 2 * PAD, self.body_h], 14, g(t.text));
             return;
         }
-        c.text(HINT, [PAD, 44, W - 2 * PAD, 22], 13, false, g(t.muted), DT_LEFT);
-        let field = [PAD, 74, W - 2 * PAD, 62];
+        c.text(self.hint(), [PAD, 44, w - 2 * PAD, 22], 14 - lines(), false, g(t.muted), DT_LEFT);
+        let field = [PAD, 74, w - 2 * PAD, 62];
         c.rounded(field, 8, g(t.deep), Some(g(if self.held != 0 { t.muted } else { t.edge })));
         let (caps, waiting) = self.caps();
         if caps.is_empty() {
-            c.text("等待按键…", field, 14, false, g(t.muted), DT_CENTER);
+            c.text(tr!("等待按键…"), field, 14, false, g(t.muted), DT_CENTER);
         } else {
             let measure = |size: i32, pad: i32, gap: i32| {
                 let widths: Vec<i32> = caps.iter().map(|s| (c.width(s, size) + pad).max(size * 2 + 4)).collect();
@@ -201,7 +233,7 @@ impl Dialog {
             }
             let (size, gap, widths, total) = m;
             debug_assert!(total <= field[2] - 8, "鍵帽超出欄位：{total}");
-            let mut x = (W - total) / 2;
+            let mut x = (w - total) / 2;
             for (i, (s, w)) in caps.iter().zip(&widths).enumerate() {
                 if i > 0 {
                     c.text("+", [x - gap, 74, gap, 62], 14, false, g(t.muted), DT_CENTER);
@@ -218,148 +250,7 @@ impl Dialog {
             }
         }
         let (s, bad) = self.status();
-        c.text(s, [PAD, 182, W - 2 * PAD, 22], 12, false, if bad { t.warn } else { g(t.muted) }, DT_LEFT);
-    }
-}
-
-/// 32 位元點陣圖。圓角自己算反鋸齒，文字交給 GDI。座標都是 96 DPI 的邏輯單位。
-struct Canvas { dc: HDC, bmp: HBITMAP, old: HGDIOBJ, px: *mut u32, w: i32, h: i32, dpi: i32 }
-
-impl Canvas {
-    fn new(w: i32, h: i32, dpi: i32) -> Self {
-        let (w, h) = (w * dpi / 96, h * dpi / 96);
-        unsafe {
-            let dc = CreateCompatibleDC(ptr::null_mut());
-            let mut bi: BITMAPINFO = mem::zeroed();
-            bi.bmiHeader = BITMAPINFOHEADER { biSize: mem::size_of::<BITMAPINFOHEADER>() as u32, biWidth: w, biHeight: -h, biPlanes: 1, biBitCount: 32, ..mem::zeroed() };
-            let mut bits = ptr::null_mut();
-            let bmp = CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &mut bits, ptr::null_mut(), 0);
-            assert!(!bits.is_null(), "無法建立點陣圖");
-            let old = SelectObject(dc, bmp as _);
-            SetBkMode(dc, TRANSPARENT as i32);
-            Self { dc, bmp, old, px: bits as _, w, h, dpi }
-        }
-    }
-
-    fn pixels(&mut self) -> &mut [u32] {
-        // GDI 可能還有沒畫完的文字
-        unsafe {
-            GdiFlush();
-            std::slice::from_raw_parts_mut(self.px, (self.w * self.h) as usize)
-        }
-    }
-
-    fn s(&self, v: i32) -> f32 {
-        v as f32 * self.dpi as f32 / 96.0
-    }
-
-    fn fill(&mut self, c: [u8; 3]) {
-        self.pixels().fill(u32::from_be_bytes([0, c[0], c[1], c[2]]));
-    }
-
-    fn blend(&mut self, x: i32, y: i32, c: [u8; 3], a: f32) {
-        if a <= 0.0 || x < 0 || y < 0 || x >= self.w || y >= self.h {
-            return;
-        }
-        let p = unsafe { &mut *self.px.add((y * self.w + x) as usize) };
-        let [_, r, g, b] = p.to_be_bytes();
-        let m = |old: u8, new: u8| (old as f32 + (new as f32 - old as f32) * a.min(1.0)).round() as u8;
-        *p = u32::from_be_bytes([0, m(r, c[0]), m(g, c[1]), m(b, c[2])]);
-    }
-
-    /// 依「到圖形邊緣的距離」上色，負值在裡面。
-    fn shape(&mut self, [l, t, r, b]: [f32; 4], c: [u8; 3], dist: impl Fn(f32, f32) -> f32) {
-        unsafe { GdiFlush() };
-        for y in t.floor() as i32 - 1..=b.ceil() as i32 {
-            for x in l.floor() as i32 - 1..=r.ceil() as i32 {
-                self.blend(x, y, c, 0.5 - dist(x as f32 + 0.5, y as f32 + 0.5));
-            }
-        }
-    }
-
-    fn rounded(&mut self, [x, y, w, h]: [i32; 4], radius: i32, fill: [u8; 3], edge: Option<[u8; 3]>) {
-        let (l, t, r, b) = (self.s(x).round(), self.s(y).round(), self.s(x + w).round(), self.s(y + h).round());
-        let rad = self.s(radius);
-        let dist = move |inset: f32| move |px: f32, py: f32| {
-            let (hw, hh, k) = ((r - l) / 2.0 - inset, (b - t) / 2.0 - inset, (rad - inset).max(0.0));
-            let dx = (px - (l + r) / 2.0).abs() - hw + k;
-            let dy = (py - (t + b) / 2.0).abs() - hh + k;
-            dx.max(0.0).hypot(dy.max(0.0)) + dx.max(dy).min(0.0) - k
-        };
-        if let Some(e) = edge {
-            self.shape([l, t, r, b], e, dist(0.0));
-        }
-        let line = if edge.is_some() { self.s(1).round().max(1.0) } else { 0.0 };
-        self.shape([l, t, r, b], fill, dist(line));
-    }
-
-    fn cross(&mut self, [x, y, w, h]: [i32; 4], c: [u8; 3]) {
-        let (cx, cy) = (self.s(2 * x + w) / 2.0, self.s(2 * y + h) / 2.0);
-        let (arm, half) = (self.s(5), self.dpi as f32 / 96.0 * 0.65);
-        self.shape([cx - arm - 1.0, cy - arm - 1.0, cx + arm + 1.0, cy + arm + 1.0], c, |px, py| {
-            let (dx, dy) = ((px - cx).abs(), (py - cy).abs());
-            let along = ((dx + dy) / 2.0).min(arm);
-            (dx - along).hypot(dy - along) - half
-        });
-    }
-
-    fn ring(&mut self, x: i32, y: i32, n: i32) {
-        let (x, y, n) = (self.s(x) as i32, self.s(y) as i32, self.s(n) as i32);
-        for (i, p) in crate::icon::ring(n as u32).chunks_exact(4).enumerate() {
-            self.blend(x + i as i32 % n, y + i as i32 / n, [p[0], p[1], p[2]], p[3] as f32 / 255.0);
-        }
-    }
-
-    fn with_font<T>(&self, size: i32, bold: bool, f: impl FnOnce(HDC) -> T) -> T {
-        unsafe {
-            let font = CreateFontW(-(size * self.dpi / 96), 0, 0, 0, if bold { 600 } else { 400 }, 0, 0, 0, DEFAULT_CHARSET as _,
-                OUT_DEFAULT_PRECIS as _, CLIP_DEFAULT_PRECIS as _, CLEARTYPE_QUALITY as _, 0, wide("Microsoft YaHei UI").as_ptr());
-            let old = SelectObject(self.dc, font as _);
-            let out = f(self.dc);
-            SelectObject(self.dc, old);
-            DeleteObject(font as _);
-            out
-        }
-    }
-
-    fn draw(&self, s: &str, [x, y, w, h]: [i32; 4], size: i32, bold: bool, c: [u8; 3], flags: u32) -> i32 {
-        let mut r = RECT { left: self.s(x) as i32, top: self.s(y) as i32, right: self.s(x + w) as i32, bottom: self.s(y + h) as i32 };
-        let top = r.top;
-        self.with_font(size, bold, |dc| unsafe {
-            SetTextColor(dc, u32::from_le_bytes([c[0], c[1], c[2], 0]));
-            DrawTextW(dc, wide(s).as_ptr(), -1, &mut r, flags | DT_NOPREFIX);
-        });
-        r.bottom - top
-    }
-
-    fn text(&self, s: &str, r: [i32; 4], size: i32, bold: bool, c: [u8; 3], align: u32) {
-        self.draw(s, r, size, bold, c, align | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-    }
-
-    fn paragraph(&self, s: &str, r: [i32; 4], c: [u8; 3]) {
-        self.draw(s, r, 14, false, c, DT_WORDBREAK);
-    }
-
-    /// 折行後的高度（邏輯單位）
-    fn measure(&self, s: &str) -> i32 {
-        (self.draw(s, [PAD, 0, W - 2 * PAD, 0], 14, false, [0; 3], DT_WORDBREAK | DT_CALCRECT) * 96 + self.dpi - 1) / self.dpi
-    }
-
-    fn width(&self, s: &str, size: i32) -> i32 {
-        let w: Vec<u16> = s.encode_utf16().collect();
-        let mut z = SIZE { cx: 0, cy: 0 };
-        self.with_font(size, true, |dc| unsafe { GetTextExtentPoint32W(dc, w.as_ptr(), w.len() as i32, &mut z) });
-        (z.cx * 96 + self.dpi - 1) / self.dpi
-    }
-}
-
-impl Drop for Canvas {
-    fn drop(&mut self) {
-        unsafe {
-            SelectObject(self.dc, self.old);
-            DeleteObject(self.bmp as _);
-            DeleteDC(self.dc);
-        }
+        c.paragraph(s, [PAD, 185, w - 2 * PAD, 18 * lines()], 12, if bad { t.warn } else { g(t.muted) });
     }
 }
 
@@ -378,17 +269,6 @@ pub fn focus_open() -> bool {
     h.is_some()
 }
 
-fn held() -> u32 {
-    let on = |k: u16| unsafe { GetKeyState(k as i32) < 0 };
-    let mut m = 0;
-    for (k, b) in [(VK_CONTROL, MOD_CONTROL), (VK_MENU, MOD_ALT), (VK_SHIFT, MOD_SHIFT), (VK_LWIN, MOD_WIN), (VK_RWIN, MOD_WIN)] {
-        if on(k) {
-            m |= b;
-        }
-    }
-    m
-}
-
 unsafe extern "system" fn proc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     let (x, y) = (l as i16 as i32, (l >> 16) as i16 as i32);
     match msg {
@@ -397,7 +277,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESU
             let mut ps = mem::zeroed();
             let dc = BeginPaint(h, &mut ps);
             with(|d| {
-                let mut c = Canvas::new(W, d.height(), d.dpi);
+                let mut c = Canvas::new(width(), d.height(), d.dpi);
                 d.paint(&mut c);
                 BitBlt(dc, 0, 0, c.w, c.h, c.dc, 0, 0, SRCCOPY);
             });
@@ -415,7 +295,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESU
             TrackMouseEvent(&mut t);
             with(|d| d.hover = d.hit(x, y));
         }
-        WM_MOUSELEAVE => { with(|d| (d.hover, d.down) = (None, None)); }
+        WM_MOUSELEAVE => { with(|d| d.hover = None); }
         WM_LBUTTONDOWN | WM_LBUTTONDBLCLK => { with(|d| { d.hover = d.hit(x, y); d.down = d.hover; }); }
         WM_LBUTTONUP => {
             with(|d| {
@@ -429,7 +309,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESU
             let down = matches!(msg, WM_KEYDOWN | WM_SYSKEYDOWN);
             with(|d| d.key(w as u32, held(), down));
         }
-        WM_KILLFOCUS => { with(|d| (d.held, d.recorded) = (0, false)); }
+        WM_KILLFOCUS => { with(|d| { (d.held, d.recorded) = (0, false); d.pressed.clear(); }); }
         WM_CHAR | WM_SYSCHAR => return 0,
         WM_CLOSE => { with(|d| d.done = Some(false)); }
         _ => return DefWindowProcW(h, msg, w, l),
@@ -451,10 +331,10 @@ pub fn run(mut d: Dialog) -> bool {
         RegisterClassW(&wc);
         d.dpi = GetDpiForSystem() as i32;
         if let Some(b) = &d.body {
-            d.body_h = Canvas::new(1, 1, d.dpi).measure(b);
+            d.body_h = Canvas::new(1, 1, d.dpi).measure(b, width() - 2 * PAD, 14);
         }
-        let (w, h) = (W * d.dpi / 96, d.height() * d.dpi / 96);
-        let edge = d.theme().edge;
+        let (w, h) = (width() * d.dpi / 96, d.height() * d.dpi / 96);
+        let edge = Theme::of(d.dark).edge;
         let hwnd = CreateWindowExW(WS_EX_TOPMOST, class.as_ptr(), wide(&d.title).as_ptr(), WS_POPUP,
             (GetSystemMetrics(SM_CXSCREEN) - w) / 2, (GetSystemMetrics(SM_CYSCREEN) - h) / 2, w, h, ptr::null_mut(), ptr::null_mut(), inst, ptr::null());
         // Windows 11 的圓角（33）與邊框顏色（34）；舊系統會忽略
@@ -462,6 +342,7 @@ pub fn run(mut d: Dialog) -> bool {
             DwmSetWindowAttribute(hwnd, attr, &v as *const _ as _, 4);
         }
         OPEN.set(Some((hwnd, d)));
+        let front = Window::foreground();
         ShowWindow(hwnd, SW_SHOW);
         SetForegroundWindow(hwnd);
         SetFocus(hwnd);
@@ -475,6 +356,10 @@ pub fn run(mut d: Dialog) -> bool {
             DispatchMessageW(&m);
         }
         let ok = OPEN.take().and_then(|d| d.1.done) == Some(true);
+        // 鍵盤還給原本在最前面的程式；使用者已經點到別處就不要搶
+        if let Some(f) = front.filter(|f| f.visible() && Window::foreground() == Some(Window(hwnd))) {
+            f.focus();
+        }
         DestroyWindow(hwnd);
         UnregisterClassW(class.as_ptr(), inst);
         DestroyIcon(ico);
@@ -487,7 +372,7 @@ mod tests {
     use super::*;
 
     fn dialog() -> Dialog {
-        Dialog::hotkey("切换窗口快捷键", (0, 0), true, Box::new(|s| if s == "^q" { Err("已被占用".into()) } else { Ok(()) }))
+        Dialog::hotkey("切换窗口快捷键", Combo::default(), true, Box::new(|s| if s == "^q" { Err("已被占用".into()) } else { Ok(()) }))
     }
 
     #[test]
@@ -507,6 +392,55 @@ mod tests {
         d.press(Hit::Mod(MOD_WIN));
         d.press(Hit::Ok);
         assert_eq!(d.done, Some(true));
+        // 原本沒有快捷鍵就不用清除
+        assert!(!dialog().areas().iter().any(|a| a.0 == Hit::Clear));
+        let mut d = Dialog::hotkey("快捷栏快捷键", Combo::parse("x&c").unwrap(), true, Box::new(|s| if s.is_empty() { Ok(()) } else { Err(s.into()) }));
+        assert!(d.areas().iter().any(|a| a.0 == Hit::Clear));
+        d.press(Hit::Clear);
+        assert_eq!(d.done, Some(true));
+    }
+
+    #[test]
+    fn two_keys_held_together_are_recorded_as_a_pair() {
+        let mut d = dialog();
+        d.key(b'X' as u32, 0, true);
+        d.key(b'X' as u32, 0, true); // 按住時的重複訊號
+        d.key(b'C' as u32, 0, true);
+        assert_eq!(d.caps(), (vec!["X", "C"], false));
+        d.key(b'C' as u32, 0, false);
+        d.key(b'X' as u32, 0, false);
+        assert_eq!((d.combo.to_text().as_str(), d.ready()), ("x&c", true));
+        // 先後各按一次不算一起按
+        d.key(b'X' as u32, 0, true);
+        d.key(b'X' as u32, 0, false);
+        d.key(b'V' as u32, 0, true);
+        assert_eq!((d.caps().0, d.ready()), (vec!["V"], false));
+        // 錄按鈕的鍵時，單獨一個字母就可以
+        let mut d = Dialog::button(true, Box::new(|_| Ok(())));
+        assert!(!d.ready());
+        d.key(b'X' as u32, 0, true);
+        d.key(b'B' as u32, 0, true);
+        assert_eq!((d.combo.to_text().as_str(), d.ready()), ("b", true));
+    }
+
+    /// 用筆操作時會先點按鈕、再按鍵。
+    #[test]
+    fn modifiers_picked_with_the_buttons_stay_until_clicked_again() {
+        let mut d = Dialog::button(true, Box::new(|_| Ok(())));
+        d.press(Hit::Mod(MOD_CONTROL));
+        d.key(b'Z' as u32, 0, true);
+        d.key(b'Z' as u32, 0, false);
+        assert_eq!(d.caps().0, ["Ctrl", "Z"]);
+        d.key(VK_SHIFT as u32, MOD_SHIFT, true);
+        assert_eq!(d.caps(), (vec!["Ctrl", "Shift"], true));
+        d.key(b'B' as u32, MOD_SHIFT, true);
+        d.key(b'B' as u32, 0, false);
+        assert_eq!(d.caps().0, ["Ctrl", "Shift", "B"]);
+        // 實際按住的只算一次；按鈕點亮的要再點一次才取消
+        d.press(Hit::Mod(MOD_CONTROL));
+        assert_eq!(d.caps().0, ["Shift", "B"]);
+        d.key(b'B' as u32, 0, true);
+        assert_eq!(d.combo.to_text(), "b");
     }
 
     #[test]
@@ -520,25 +454,65 @@ mod tests {
         assert_eq!(d.done, Some(false));
     }
 
-    /// 設定 HALO_SHOT 時把各種狀態畫成 PPM，供人檢查外觀。
+    #[test]
+    fn texts_fit_in_every_language() {
+        let mut long = vec![];
+        for l in Lang::ALL {
+            lang::set(l);
+            let c = Canvas::new(1, 1, 144);
+            let inner = width() - 2 * PAD;
+            let mut fits = |s: &str, size, max: i32| {
+                let (w, h) = (c.width(s, size), c.measure(s, inner, size));
+                if if max > 0 { w > max } else { h > 17 * lines() } {
+                    long.push(format!("{l:?} {s}：寬 {w}、高 {h}，最多 {max}"));
+                }
+            };
+            for s in [tr!("切换窗口"), tr!("黑白滤镜"), tr!("快捷栏")] {
+                fits(&tr!("{0}快捷键", s), 14, width() - 90);
+            }
+            fits(tr!("录制按键"), 14, width() - 90);
+            fits(tr!("按下这个按钮要代替的键，例如 Ctrl+Z 或 B"), 14 - lines(), inner);
+            fits(tr!("直接按下组合键，也可以同时按住两个普通键"), 14 - lines(), inner);
+            fits(tr!("确定"), 14, 76);
+            fits(tr!("取消"), 14, 76);
+            fits(tr!("清除"), 14, 70);
+            fits(tr!("等待按键…"), 14, inner - 20);
+            for s in [tr!("这个键不能用作快捷键，请换一个"), tr!("单独一个键会影响打字，请加 Ctrl 或同时按两个键"), tr!("Win 键请用上面的按钮选择")] {
+                fits(s, 12, 0);
+            }
+            fits(&tr!("“{0}”已被其他程序占用", "Ctrl+Alt+Shift+PageDown"), 12, 0);
+            fits(&tr!("“{0}”已经用于{1}", "Ctrl+Alt+K", tr!("切换窗口")), 12, 0);
+            for key in [VK_SPACE, VK_BACK, VK_NEXT, VK_NUMPAD9] {
+                let d = Dialog::hotkey("x", Combo::new(15, key as u32), true, Box::new(|_| Ok(())));
+                d.paint(&mut Canvas::new(width(), d.height(), 96));
+            }
+        }
+        lang::set(Lang::Hans);
+        assert!(long.is_empty(), "放不下：{long:#?}");
+    }
+
+    /// 設定 HALO_SHOT 時把各種狀態畫成 PPM，供人檢查外觀；HALO_LANG 選語言。
     #[test]
     fn every_state_paints() {
+        lang::set(std::env::var("HALO_LANG").ok().and_then(|l| Lang::from_code(&l)).unwrap_or(Lang::Hans));
         let mut list = vec![];
         for dark in [true, false] {
-            let mk = |m, k| Dialog { dark, ..Dialog::hotkey("切换窗口快捷键", (m, k), dark, Box::new(|_| Ok(()))) };
+            let mk = |m, k| Dialog::hotkey(&tr!("{0}快捷键", tr!("显示 / 隐藏窗口")), Combo::new(m, k), dark, Box::new(|_| Ok(())));
             list.push(mk(0, 0));
+            list.push(Dialog::hotkey(&tr!("{0}快捷键", tr!("快捷栏")), Combo::parse("x&c").unwrap(), dark, Box::new(|_| Ok(()))));
+            list.push(Dialog { combo: Combo::new(0, b'B' as u32), ..Dialog::button(dark, Box::new(|_| Ok(()))) });
             list.push(Dialog { hover: Some(Hit::Ok), ..mk(MOD_CONTROL | MOD_ALT, b'K' as u32) });
             list.push(Dialog { held: MOD_CONTROL | MOD_SHIFT, hover: Some(Hit::Close), ..mk(0, 0) });
-            list.push(Dialog { error: "“Ctrl+Alt+Shift+Win+PageDown”已被其他程序占用".into(), ..mk(15, VK_NEXT as u32) });
-            list.push(Dialog::message("黑白滤镜还没有启用。请先在取色器的设置里勾选“启用黑白滤镜”。", dark));
+            list.push(Dialog { error: tr!("“{0}”已被其他程序占用", "Ctrl+Alt+Shift+Win+PageDown"), ..mk(15, VK_NEXT as u32) });
+            list.push(Dialog::message(&tr!("{0}快捷键无效：无法识别“{1}”。请从 Halo 菜单重新设置。", tr!("快捷栏"), "Ctrl+？"), dark));
         }
         for (i, mut d) in list.into_iter().enumerate() {
             d.dpi = 144;
             if let Some(b) = &d.body {
-                d.body_h = Canvas::new(1, 1, d.dpi).measure(b);
+                d.body_h = Canvas::new(1, 1, d.dpi).measure(b, width() - 2 * PAD, 14);
                 assert!(d.body_h > 30, "兩行");
             }
-            let mut c = Canvas::new(W, d.height(), d.dpi);
+            let mut c = Canvas::new(width(), d.height(), d.dpi);
             d.paint(&mut c);
             let (w, h) = (c.w, c.h);
             let px = c.pixels();
@@ -555,7 +529,7 @@ mod tests {
     #[test]
     #[ignore]
     fn live() {
-        let d = Dialog::hotkey("切换窗口快捷键", (0, 0), true, Box::new(|s| { println!("CHECK {s}"); if s == "^q" { Err("“Ctrl+Q”已被其他程序占用".into()) } else { Ok(()) } }));
+        let d = Dialog::hotkey("切换窗口快捷键", Combo::default(), true, Box::new(|s| { println!("CHECK {s}"); if s == "^q" { Err("“Ctrl+Q”已被其他程序占用".into()) } else { Ok(()) } }));
         println!("RESULT {}", run(d));
     }
 }

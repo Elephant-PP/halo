@@ -1,7 +1,7 @@
 #![windows_subsystem = "windows"]
 
 use eframe::egui;
-use halo::app::{App, MIN_SIZE, TITLE};
+use halo::app::{Shell, MIN_SIZE, TITLE};
 
 fn main() -> eframe::Result {
     if halo::tools::already_running() {
@@ -16,7 +16,7 @@ fn main() -> eframe::Result {
         .with_always_on_top()
         .with_icon(icon());
     let options = eframe::NativeOptions { viewport, persist_window: false, ..Default::default() };
-    eframe::run_native(TITLE, options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
+    eframe::run_native(TITLE, options, Box::new(|cc| Ok(Box::new(Shell::new(cc)))))
 }
 
 /// 工作列圖示：一圈 OKLCH 色相環。

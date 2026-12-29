@@ -4,7 +4,7 @@
 //! 跟著移動、縮放、最小化，CSP 的選單和對話框照常蓋在上面，點它也不會搶走 CSP 的焦點。
 //! 刻意不用 SetParent：那會綁住兩個程式的輸入，取色器一停頓 CSP 就跟著停，CSP 關閉時也會把它一起銷毀。
 
-use crate::{config::Ini, win::Window};
+use crate::{config::Ini, win::{self, Window}};
 use std::{cell::RefCell, ptr, sync::{Arc, Mutex}, time::{Duration, Instant}};
 use windows_sys::Win32::{
     Foundation::*,
@@ -120,6 +120,8 @@ struct Shared {
     /// 目前真的嵌入在哪個視窗
     host: Option<Window>,
     thread: u32,
+    /// 正在 Halo 裡打字，鍵盤先不還
+    typing: bool,
 }
 
 #[derive(Clone, Default)]
@@ -138,6 +140,16 @@ impl Embed {
             (s.exe, s.square) = (exe, square);
             unsafe { PostThreadMessageW(s.thread, WM_SYNC, 0, 0) };
         }
+    }
+
+    #[cfg(test)]
+    pub fn pretend(&self, host: Option<Window>) {
+        self.0.lock().unwrap().host = host;
+    }
+
+    /// 要不要留著鍵盤打字。
+    pub fn set_typing(&self, on: bool) {
+        self.0.lock().unwrap().typing = on;
     }
 
     pub fn host(&self) -> Option<Window> {
@@ -199,6 +211,18 @@ unsafe extern "system" fn on_event(_: HWINEVENTHOOK, event: u32, h: HWND, object
     }
 }
 
+/// 要嵌入時才定時查看；`timer` 是目前的計時器，0 代表沒有。
+fn pace(timer: &mut usize) {
+    let on = FOLLOWER.with_borrow(|f| f.as_ref().is_some_and(|f| f.host.is_some() || f.shared.lock().unwrap().exe.is_some()));
+    unsafe {
+        if on && *timer == 0 {
+            *timer = SetTimer(ptr::null_mut(), 0, 200, None);
+        } else if !on && *timer != 0 {
+            KillTimer(ptr::null_mut(), std::mem::take(timer));
+        }
+    }
+}
+
 fn follow(me: Window, shared: Arc<Mutex<Shared>>) {
     // 等視窗第一次顯示完，否則樣式會被 winit 蓋回去
     while !me.visible() {
@@ -207,16 +231,25 @@ fn follow(me: Window, shared: Arc<Mutex<Shared>>) {
         }
         std::thread::sleep(Duration::from_millis(30));
     }
+    // 剛打開時稍等系統把它放到最前面，這樣嵌入時才有資格把鍵盤交給繪畫軟體
+    for _ in 0..10 {
+        if Window::foreground() == Some(me) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
     unsafe {
         let mut m: MSG = std::mem::zeroed();
         PeekMessageW(&mut m, ptr::null_mut(), WM_USER, WM_USER, PM_NOREMOVE);
         shared.lock().unwrap().thread = GetCurrentThreadId();
         FOLLOWER.set(Some(Follower { me, shared, host: None, hooks: vec![], hidden: false, looked: None }));
-        SetTimer(ptr::null_mut(), 0, 200, None);
+        let mut timer = 0;
         sync();
+        pace(&mut timer);
         while me.exists() && GetMessageW(&mut m, ptr::null_mut(), 0, 0) > 0 {
             if matches!(m.message, WM_SYNC | WM_TIMER) {
                 sync();
+                pace(&mut timer);
             }
             DispatchMessageW(&m);
         }
@@ -271,6 +304,10 @@ impl Follower {
             self.hidden = false;
             self.me.show(SW_SHOWNOACTIVATE);
         }
+        // 面板不該占著鍵盤，否則繪畫軟體的快捷鍵都會失效。檔案對話框關掉之後就可能輪到它
+        if Window::foreground() == Some(self.me) && !self.shared.lock().unwrap().typing && !win::mouse_down() {
+            host.focus();
+        }
     }
 
     fn switch(&mut self, next: Option<(Window, String)>) {
@@ -288,6 +325,10 @@ impl Follower {
                     hook(EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND, w.pid()),
                     hook(EVENT_OBJECT_DESTROY, EVENT_OBJECT_LOCATIONCHANGE, w.pid()),
                 ];
+                // 換樣式時會藏起來一下，系統可能把鍵盤交給別的程式，所以先交給繪畫軟體
+                if Window::foreground() == Some(self.me) {
+                    w.focus();
+                }
                 self.dress(true);
             }
             None if was => {
